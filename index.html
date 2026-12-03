@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* Rate map classes: --rate-1..5 = ColorBrewer YlOrRd (5 classes), the palette used on the NSW BOCSAR Crime Mapping Tool; --rate-0 = zero. Same in both themes. */
+:root{--rate-0:#ffffff;--rate-1:#ffffb2;--rate-2:#fecc5c;--rate-3:#fd8d3c;--rate-4:#f03b20;--rate-5:#bd0026}
 /* Map classes: --seq-* = single-hue burgundy (CARTOColors Burg, light = low, dark = high, same in both themes); --div-* = ColorBrewer RdBu with a grey midpoint (blue = decrease, red = increase); --ord-* = viridis(7) for the ordered reporting-delay categories on the Victims tab. */
 /* Layout idea: one working surface per question (trend, biggest changes, map), filters in a single row above what they scope. */
 :root{
@@ -144,7 +146,7 @@ input[type=number]{width:92px}
 .chart text{font:12px var(--font);fill:var(--muted);font-variant-numeric:tabular-nums}
 .chart .endlab{fill:var(--ink);font-weight:600}
 .chart .mark text{fill:var(--ink-2)}
-.tip{position:absolute;pointer-events:none;z-index:20;background:var(--surface);border:1px solid var(--base);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 6px 18px rgba(0,0,0,.14);min-width:150px;max-width:280px}
+.tip{position:absolute;pointer-events:none;z-index:1100;background:var(--surface);border:1px solid var(--base);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 6px 18px rgba(0,0,0,.14);min-width:150px;max-width:280px}
 .tip .h{font-weight:600;color:var(--ink-2);margin-bottom:4px}
 .tip .r{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .tip .r i{width:12px;border-top:2px solid;flex:none}
@@ -170,19 +172,29 @@ tr.click:hover td{background:var(--accent-wash)}
 .mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
 @media (max-width:900px){.mapgrid{grid-template-columns:1fr}}
 .mapbox{position:relative;background:var(--surface);border:1px solid var(--hair);border-radius:12px;overflow:hidden}
-.mapbox canvas{display:block;width:100%;height:600px;touch-action:none;cursor:grab}
-.mapbox canvas.drag{cursor:grabbing}
+#m-leaf{display:block;width:100%;height:600px;background:var(--wash);font:inherit}
+#m-leaf .leaflet-bar a{background:var(--surface);color:var(--ink);border-color:var(--hair)}
+#m-leaf .leaflet-bar a:hover{background:var(--wash)}
+#m-leaf .leaflet-control-attribution{background:color-mix(in srgb,var(--surface) 85%,transparent);color:var(--ink-2);font-size:11px}
+#m-leaf .leaflet-control-attribution a{color:var(--ink-2)}
+#m-leaf .leaflet-control-scale-line{background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink);border-color:var(--ink-2)}
+#m-leaf path.m-xh{fill:url(#m-xh)}
+:root[data-theme="dark"] #m-leaf .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #m-leaf .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.6)}}
 .mapctl{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px}
 .mapctl .btn{width:34px;padding:0;font-size:17px;line-height:1}
-.mapjump{position:absolute;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.maplegend{border-top:1px solid var(--hair);padding:10px 14px;font-size:12px}
-.maplegend .sw{max-width:560px}
+.mapjump{position:absolute;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;z-index:1000}
+.mapjump .btn{box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.maplegend{position:absolute;top:10px;left:10px;z-index:1000;background:var(--surface);border:1px solid var(--hair);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.2);padding:10px 12px;font-size:12px;max-width:250px}
+.maplegend .lt{font-weight:700;font-size:13px;color:var(--ink)}
 .maplegend .t{font-weight:600;color:var(--ink-2);margin-bottom:5px}
-.maplegend .sw{display:flex;flex-wrap:wrap;gap:6px 2px}
-.maplegend .sw div{flex:1 0 44px;max-width:80px}
-.maplegend .sw i{display:block;height:10px;border-radius:2px}
-.maplegend .sw i.hatch{background:repeating-linear-gradient(45deg,var(--nodata) 0 3px,var(--base) 3px 4px)}
-.maplegend .sw span{display:block;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+.maplegend .sw{display:grid;gap:4px;margin-top:6px}
+.maplegend .sw div{display:flex;align-items:center;gap:8px}
+.maplegend .sw i{flex:none;width:18px;height:13px;border-radius:2px;border:1px solid rgba(0,0,0,.28)}
+.maplegend .sw i.nod{background:var(--nodata)}
+.maplegend .sw i.xh{background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(20,20,20,.45) 4px 5px),repeating-linear-gradient(-45deg,transparent 0 4px,rgba(20,20,20,.45) 4px 5px),#fff}
+.maplegend .sw span{color:var(--ink-2);font-variant-numeric:tabular-nums}
+@media (max-width:600px){.maplegend{position:static;max-width:none;border:0;border-top:1px solid var(--hair);border-radius:0;box-shadow:none}.maplegend .sw{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 .side{display:flex;flex-direction:column;gap:14px}
 .sel h3{margin:0;font-size:16px}
 .kv{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:10px 0;font-size:13px}
@@ -233,8 +245,10 @@ footer{color:var(--muted);font-size:12px;padding:0 0 30px}
 #v-trends .seg,#v-seifa .seg{flex-wrap:wrap}
 .hb-row{grid-template-columns:minmax(80px,112px) 1fr}
 .hb-bar{grid-template-columns:1fr 92px}
-.f-off select,.combo{width:100%}.field{flex:1 1 100%}.mapbox canvas{height:440px}}
+.f-off select,.combo{width:100%}.field{flex:1 1 100%}#m-leaf{height:460px}}
 </style>
+<link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
+<script src="vendor/leaflet-1.9.4/leaflet.js"></script>
 </head>
 <body>
 <header class="top">
@@ -384,8 +398,7 @@ footer{color:var(--muted);font-size:12px;padding:0 0 30px}
     <p class="caution-line m-seifa" hidden><b>You are viewing area disadvantage, not crime.</b> SEIFA scores rank areas using 2021 Census data; they describe areas, not individual residents. To compare disadvantage with crime rates, use the <a href="#seifa">Disadvantage tab</a>.</p>
     <div class="mapgrid">
       <div class="mapbox">
-        <canvas id="m-canvas" tabindex="0" aria-label="Map of Queensland coloured by crime rate. Use the ranked list beside the map for the same figures as text."></canvas>
-        <div class="mapctl"><button class="btn" id="m-zin" aria-label="Zoom in">+</button><button class="btn" id="m-zout" aria-label="Zoom out">&minus;</button></div>
+        <div id="m-leaf" role="region" aria-label="Map of Queensland coloured by crime rate. Use the ranked list beside the map for the same figures as text."></div>
         <div class="mapjump"><button class="btn" data-jump="qld">Queensland</button><button class="btn" data-jump="seq">South East</button><button class="btn" data-jump="bne">Brisbane</button></div>
         <div class="maplegend" id="m-legend"></div>
         <div class="tip" id="m-tip" hidden></div>
@@ -1127,36 +1140,53 @@ async function renderChanges() {
 }
 
 /* ---------- MAP ---------- */
-const M = {ready: false, layers: {}, view: {k: 1, tx: 0, ty: 0}, hover: -1, vals: null, breaks: null, colors: null};
-const mercY = lat => -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI;
-function buildLayer(feats) {
-  return feats.map(rings => {
-    const out = {rings: [], bbox: [Infinity, Infinity, -Infinity, -Infinity], path: new Path2D(), cx: 0, cy: 0};
-    let best = 0;
-    for (const flat of rings) {
-      const n = flat.length / 2, pts = new Float64Array(n * 2); let X = 0, Y = 0;
-      for (let i = 0; i < n; i++) { X += flat[2 * i]; Y += flat[2 * i + 1]; const px = X / 1e4, py = mercY(Y / 1e4); pts[2 * i] = px; pts[2 * i + 1] = py; if (px < out.bbox[0]) out.bbox[0] = px; if (py < out.bbox[1]) out.bbox[1] = py; if (px > out.bbox[2]) out.bbox[2] = px; if (py > out.bbox[3]) out.bbox[3] = py; if (i) out.path.lineTo(px, py); else out.path.moveTo(px, py); }
-      out.path.closePath(); out.rings.push(pts);
-      let a = 0, cx = 0, cy = 0;
-      for (let i = 0; i < n - 1; i++) { const f = pts[2 * i] * pts[2 * i + 3] - pts[2 * i + 2] * pts[2 * i + 1]; a += f; cx += (pts[2 * i] + pts[2 * i + 2]) * f; cy += (pts[2 * i + 1] + pts[2 * i + 3]) * f; }
-      if (Math.abs(a) > best) { best = Math.abs(a); out.cx = cx / (3 * a); out.cy = cy / (3 * a); out.area = Math.abs(a) / 2; }
-    }
-    return out;
-  });
-}
-function inFeat(f, px, py) {
-  if (px < f.bbox[0] || px > f.bbox[2] || py < f.bbox[1] || py > f.bbox[3]) return false;
-  let inside = false;
-  for (const r of f.rings) for (let i = 0, j = r.length / 2 - 1; i < r.length / 2; j = i++) { const xi = r[2 * i], yi = r[2 * i + 1], xj = r[2 * j], yj = r[2 * j + 1]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inside = !inside; }
-  return inside;
-}
+const M = {ready: false, layers: {}, groups: {}, hover: -1, vals: null, breaks: null, colors: null};
+/* areas with fewer residents than this are cross-hatched: their rates swing on a handful of offences */
+const MAP_MIN_POP = 1000;
 const JUMPS = {qld: null, seq: [151.7, -28.4, 153.7, -26.0], bne: [152.72, -27.72, 153.38, -27.18]};
-function mapSize() { const c = $('#m-canvas'); return {w: c.clientWidth, h: c.clientHeight}; }
-function fitBox(b, pad) { const {w, h} = mapSize(), bw = b[2] - b[0] || 1e-3, bh = b[3] - b[1] || 1e-3, k = Math.min(w / bw, h / bh) * (pad || 0.9); M.view = {k, tx: w / 2 - (b[0] + b[2]) / 2 * k, ty: h / 2 - (b[1] + b[3]) / 2 * k}; drawMap(); }
-function layerBox(feats) { const b = [Infinity, Infinity, -Infinity, -Infinity]; for (const f of feats) { if (!f.rings.length) continue; b[0] = Math.min(b[0], f.bbox[0]); b[1] = Math.min(b[1], f.bbox[1]); b[2] = Math.max(b[2], f.bbox[2]); b[3] = Math.max(b[3], f.bbox[3]); } return b; }
+/* geo.json rings are delta-encoded lon/lat x 1e4; Leaflet wants [lat, lon]. All rings go in one polygon so islands and holes fill even-odd, as before. */
+function decodeRings(rings) { return rings.map(flat => { const n = flat.length / 2, out = new Array(n); let X = 0, Y = 0; for (let i = 0; i < n; i++) { X += flat[2 * i]; Y += flat[2 * i + 1]; out[i] = [Y / 1e4, X / 1e4]; } return out; }); }
+function mapInit(G) {
+  M.map = L.map('m-leaf', {zoomControl: false, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 90, minZoom: 4, maxZoom: 15, maxBounds: [[-36, 126], [-4, 164]], maxBoundsViscosity: 0.8});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(M.map);
+  L.control.zoom({position: 'bottomright'}).addTo(M.map);
+  L.control.scale({position: 'bottomleft', imperial: false, maxWidth: 120}).addTo(M.map);
+  M.svg = L.svg({padding: 0.3});
+  M.map.createPane('hatch'); M.map.getPane('hatch').style.zIndex = 450; M.map.getPane('hatch').style.pointerEvents = 'none';
+  M.hsvg = L.svg({pane: 'hatch', padding: 0.3});
+  M.hatch = L.layerGroup().addTo(M.map); M.hp = {l: [], d: []};
+  const tip = $('#m-tip');
+  for (const k of ['l', 'd']) {
+    M.layers[k] = G[k].map((rings, i) => { const p = L.polygon(decodeRings(rings), {renderer: M.svg, smoothFactor: 0.6}); p._i = i; return p; });
+    M.groups[k] = L.featureGroup(M.layers[k])
+      .on('mousemove', e => { const i = e.layer._i, prev = M.hover; if (i !== prev) { M.hover = i; styleArea(prev); styleArea(i); } showTip(i, e.containerPoint); })
+      .on('mouseout', () => { const prev = M.hover; M.hover = -1; styleArea(prev); tip.hidden = true; })
+      .on('click', e => selectArea(M.geo, e.layer._i, false));
+  }
+  M.map.on('movestart zoomstart', () => { tip.hidden = true; });
+  M.map.on('dragstart zoomstart', () => { if (!M.fitting) M.auto = false; });
+  $$('[data-jump]').forEach(b => b.addEventListener('click', () => { const j = JUMPS[b.dataset.jump]; M.map.fitBounds(j ? [[j[1], j[0]], [j[3], j[2]]] : M.groups[M.geo].getBounds(), {padding: [8, 8]}); }));
+  M.ready = true;
+}
+function autoFit() { M.fitting = true; M.map.fitBounds(M.groups[mapGeo()].getBounds(), {padding: [8, 8], animate: false}); M.fitting = false; M.auto = true; }
+function showTip(i, pt) {
+  const tip = $('#m-tip'), x = M.info && M.info[i]; if (!x) return;
+  tip.textContent = '';
+  tip.append(el('div', {class: 'h', text: M.names[i]}));
+  if (x.seifa) tip.append(el('div', {class: 'r'}, el('b', {text: fInt(x.v)}), el('span', {text: SEIFA_SHORT[M.seiK] + ' score'})));
+  else if (x.rate == null) tip.append(el('div', {class: 'r'}, el('span', {text: 'No rate available'})));
+  else {
+    tip.append(el('div', {class: 'r'}, el('b', {text: fRate(x.rate)}), el('span', {text: 'per 100,000'})), el('div', {class: 'r'}, el('b', {text: fInt(x.c)}), el('span', {text: measUnit(M.meas)})));
+    if (x.pct != null) tip.append(el('div', {class: 'r'}, el('b', {text: fPct(x.pct)}), el('span', {text: `on ${M.show === 'rate' || M.show === '1' ? 'a year' : M.show + ' years'} earlier`})));
+    if (x.small) tip.append(el('div', {class: 'r'}, el('span', {text: `Fewer than ${fInt(MAP_MIN_POP)} people: rate less reliable`})));
+  }
+  tip.hidden = false;
+  const box = $('#m-leaf'), tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.min(box.clientWidth - tw - 6, pt.x + 14) + 'px'; tip.style.top = Math.min(box.clientHeight - th - 6, pt.y + 14) + 'px';
+}
 function mapGeo() { return $('input[name="m-geo"]:checked').value; }
 /* map classes: number of rate classes (quantiles of areas), change-map cut points (%), SEIFA score bands */
-const MAPCFG = {rateN: 8, chg: [-40, -20, -10, -5, 5, 10, 20, 40], sei: [850, 900, 950, 1000, 1050, 1100]};
+const MAPCFG = {rateN: 5, chg: [-40, -20, -10, -5, 5, 10, 20, 40], sei: [850, 900, 950, 1000, 1050, 1100]};
 /* colour ramps of any length, interpolated in OKLab between the stops defined in CSS */
 const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.trim().slice(i, i + 2), 16) / 255);
 const lin = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4), unlin = c => c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
@@ -1174,10 +1204,12 @@ function quantBreaks(vals, n) {
 }
 async function renderMap() {
   let S, G; try { [S, G] = await Promise.all([getSummary(), getGeo()]); } catch (e) { return fatal(e); }
-  if (!M.ready) { M.layers.l = buildLayer(G.l); M.layers.d = buildLayer(G.d); M.ready = true; initMapEvents(); fitBox(layerBox(M.layers.d)); }
+  if (!M.ready) mapInit(G);
+  M.map.invalidateSize({pan: false});
+  if (!M.fitted) { autoFit(); M.fitted = true; }
   const meas = $('#m-meas').value, isSei = $('input[name="m-mode"]:checked').value === 'seifa';
   $$('#v-map .m-crime').forEach(e => { e.hidden = isSei; }); $$('#v-map .m-seifa').forEach(e => { e.hidden = !isSei; });
-  $('#m-canvas').setAttribute('aria-label', `Map of Queensland coloured by ${isSei ? 'SEIFA 2021 disadvantage score' : 'crime rate'}. Use the ranked list beside the map for the same figures as text.`);
+  $('#m-leaf').setAttribute('aria-label', `Map of Queensland coloured by ${isSei ? 'SEIFA 2021 disadvantage score' : 'crime rate'}. Use the ranked list beside the map for the same figures as text.`);
   if (meas !== 'off' && !isSei && mapGeo() === 'd') $('#m-geo-l').checked = true;
   $('#m-geo-d').disabled = meas !== 'off' && !isSei;
   if (isSei) return renderMapSeifa(S, +$('#m-sidx').value);
@@ -1186,25 +1218,35 @@ async function renderMap() {
   if (M.sel && M.sel.k !== geo) M.sel = null;
   const info = feats.map((f, i) => {
     const a = winVal(S, meas, geo, id, i, w); if (!a || !(a.p > 0)) return {v: null};
-    const rate = a.c / a.p * 1e5, o = {rate, c: a.c, p: a.p, v: rate, pct: null};
+    const rate = a.c / a.p * 1e5, o = {rate, c: a.c, p: a.p, v: rate, pct: null, small: a.p < MAP_MIN_POP};
     const yrsBack = show === 'rate' ? 1 : +show, wb = w + yrsBack;
     if (wb < S.win_end.length) { const b = winVal(S, meas, geo, id, i, wb); if (b && b.p > 0 && b.c > 0) { o.r0 = b.c / b.p * 1e5; o.c0 = b.c; o.pct = (rate / o.r0 - 1) * 100; } }
     if (show !== 'rate') o.v = (o.pct != null && Math.max(o.c, o.c0 || 0) >= 10) ? o.pct : null;
     return o;
   });
   M.info = info; M.names = names; M.geo = geo; M.show = show; M.meas = meas;
-  if (show === 'rate') { M.breaks = quantBreaks(info.map(x => x.v), MAPCFG.rateN); M.colors = rampSeq(MAPCFG.rateN).slice(MAPCFG.rateN - (M.breaks.length + 1)); }
+  /* rates: quintiles of the areas with a rate above zero, ColorBrewer YlOrRd; zero gets its own white class */
+  if (show === 'rate') { M.breaks = quantBreaks(info.map(x => x.v).filter(v => v > 0), MAPCFG.rateN); M.colors = [1, 2, 3, 4, 5].map(i => cssv('--rate-' + i)).slice(MAPCFG.rateN - (M.breaks.length + 1)); }
   else { M.breaks = MAPCFG.chg; M.colors = rampDiv(MAPCFG.chg.length / 2); }
   M.classOf = v => { let c = 0; while (c < M.breaks.length && v >= M.breaks[c]) c++; return c; };
-  /* legend */
+  /* legend: on the map, classes top to bottom (as on BOCSAR's Crime Mapping Tool) */
   const L = $('#m-legend'); L.textContent = '';
   const o = META.offences[id];
-  L.append(el('div', {class: 't', text: show === 'rate' ? `${o.name}: ${measName(meas)} per 100,000 ${measDenom(meas)}, ${lowerFirst(winLabel(S.win_end[w]))}` : `${o.name}: % change in ${measName(meas)} on ${show === '1' ? 'a year' : show + ' years'} earlier`}));
+  L.append(el('div', {class: 'lt', text: show === 'rate' ? 'Rate per 100,000' : `% change on ${show === '1' ? 'a year' : show + ' years'} earlier`}),
+    el('div', {class: 't', text: `${o.name}: ${measName(meas)}${show === 'rate' ? ' per 100,000 ' + measDenom(meas) : ''}, ${lowerFirst(winLabel(S.win_end[w]))}`}));
   if (isVicMeas(meas) && !o.vic) L.append(el('div', {class: 't', text: 'QPS publishes victim counts only for offences against the person, unlawful entry and unlawful use of a motor vehicle. Choose one of those crime types.'}));
   const sw = el('div', {class: 'sw'});
   if (!info.some(x => x.v != null)) M.colors = [];
-  M.colors.forEach((col, i) => { const b = el('i'); b.style.background = col; const lo = i ? M.breaks[i - 1] : null, hi = i < M.breaks.length ? M.breaks[i] : null; const f = show === 'rate' ? fRate : (x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x) + '%'); sw.append(el('div', null, b, el('span', {text: lo == null ? '< ' + f(hi) : hi == null ? f(lo) + ' +' : f(lo)}))); });
-  const nd = el('i'); nd.className = 'hatch'; sw.append(el('div', null, nd, el('span', {text: show === 'rate' ? 'no data' : 'too few'})));
+  const row = (fill, label, cls) => { const b = el('i'); if (cls) b.className = cls; else b.style.background = fill; sw.append(el('div', null, b, el('span', {text: label}))); };
+  if (show === 'rate') {
+    if (M.colors.length && info.some(x => x.v === 0)) row(cssv('--rate-0'), '0');
+    M.colors.forEach((col, i) => { const lo = i ? M.breaks[i - 1] : 0, hi = i < M.breaks.length ? M.breaks[i] : null; row(col, hi == null ? '> ' + fRate(lo) : (lo ? fRate(lo) : '0') + ' – ' + fRate(hi)); });
+  } else {
+    const f = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x) + '%';
+    M.colors.forEach((col, i) => { const lo = i ? M.breaks[i - 1] : null, hi = i < M.breaks.length ? M.breaks[i] : null; row(col, lo == null ? 'Below ' + f(hi) : hi == null ? f(lo) + ' or more' : f(lo) + ' to ' + f(hi)); });
+  }
+  if (info.some(x => x.small && x.v != null)) row(null, `Fewer than ${fInt(MAP_MIN_POP)} people (use with caution)`, 'xh');
+  row(null, show === 'rate' ? 'No rate' : 'Too few offences to compare', 'nod');
   L.append(sw);
   /* ranked list */
   const order = info.map((x, i) => ({x, i})).filter(r => r.x.v != null).sort((a, b) => b.x.v - a.x.v);
@@ -1224,7 +1266,7 @@ async function renderMapSeifa(S, k) {
   M.breaks = MAPCFG.sei; M.colors = rampSei(MAPCFG.sei.length + 1).reverse();
   M.classOf = v => { let c = 0; while (c < M.breaks.length && v >= M.breaks[c]) c++; return c; };
   const L = $('#m-legend'); L.textContent = '';
-  L.append(el('div', {class: 't', text: `${SE.indexes[k].name} (${SEIFA_SHORT[k]}), SEIFA 2021 score. Lower scores mean ${k === 0 ? 'more disadvantage' : 'more disadvantage, higher scores more advantage'}.${geo === 'd' ? ' Police divisions: population-weighted average of their SA1 scores.' : ''}`}));
+  L.append(el('div', {class: 'lt', text: `${SEIFA_SHORT[k]} score, SEIFA 2021`}), el('div', {class: 't', text: `${SE.indexes[k].name} (${SEIFA_SHORT[k]}), SEIFA 2021 score. Lower scores mean ${k === 0 ? 'more disadvantage' : 'more disadvantage, higher scores more advantage'}.${geo === 'd' ? ' Police divisions: population-weighted average of their SA1 scores.' : ''}`}));
   const sw = el('div', {class: 'sw'});
   M.colors.forEach((col, i) => { const b = el('i'); b.style.background = col; const lo = i ? M.breaks[i - 1] : null, hi = i < M.breaks.length ? M.breaks[i] : null; sw.append(el('div', null, b, el('span', {text: lo == null ? '< ' + fInt(hi) : hi == null ? fInt(lo) + ' +' : fInt(lo)}))); });
   L.append(sw);
@@ -1265,6 +1307,7 @@ function renderSel(S) {
   add(M.meas === 'off' ? 'Population' : measDenom(M.meas).replace(/^./, c => c.toUpperCase()), fInt(x.p));
   if (x.pct != null) add(`Change on ${M.show === 'rate' || M.show === '1' ? 'a year' : M.show + ' years'} earlier`, fPct(x.pct));
   host.append(dl);
+  if (x.small) host.append(el('p', {class: 'sub', text: `Fewer than ${fInt(MAP_MIN_POP)} people live here, so a handful of offences moves the rate a long way. It is cross-hatched on the map.`}));
   /* sparkline of annual windows, oldest to newest */
   const pts = []; for (let k = S.win_end.length - 1; k >= 0; k--) { const a = winVal(S, M.meas, M.geo, state.off, i, k); pts.push(a && a.p > 0 ? a.c / a.p * 1e5 : null); }
   const W = 300, H = 64, mx = Math.max(...pts.filter(v => v != null), 1e-9);
@@ -1284,72 +1327,30 @@ function selectArea(geo, i, zoom) {
   if (geo !== mapGeo()) { $('#m-geo-' + geo).checked = true; M.sel = {k: geo, i}; renderMap().then(() => { if (zoom) zoomTo(i); }); return; }
   M.sel = {k: geo, i}; getSummary().then(S => { renderSel(S); if (zoom) zoomTo(i); else drawMap(); });
 }
-function zoomTo(i) { const f = M.layers[M.geo][i]; if (f && f.rings.length) fitBox(f.bbox, 0.35); }
+function zoomTo(i) { const p = M.layers[M.geo][i]; if (p) M.map.fitBounds(p.getBounds(), {padding: [40, 40], maxZoom: 12}); }
+function styleArea(i) {
+  if (i < 0 || !M.info) return; const p = M.layers[M.geo][i]; if (!p) return;
+  const x = M.info[i] || {v: null}, sel = M.sel && M.sel.k === M.geo && M.sel.i === i, hov = M.hover === i;
+  const fill = x.v == null ? cssv('--nodata') : (M.show === 'rate' && x.v === 0) ? cssv('--rate-0') : M.colors[M.classOf(x.v)];
+  p.setStyle({fillColor: fill, fillOpacity: x.v == null ? 0.6 : 0.78, color: sel || hov ? cssv('--ink') : '#ffffff', weight: sel ? 3 : hov ? 2 : 0.7, opacity: sel || hov ? 1 : 0.85});
+  if (sel || hov) p.bringToFront();
+}
 function drawMap() {
   if (!M.ready || !M.info) return;
-  const c = $('#m-canvas'), dpr = window.devicePixelRatio || 1, {w, h} = mapSize();
-  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-  const ctx = c.getContext('2d'), {k, tx, ty} = M.view, feats = M.layers[M.geo];
-  const surface = cssv('--surface'), ink = cssv('--ink');
-  const pc = document.createElement('canvas'); pc.width = pc.height = 6 * dpr; const pg = pc.getContext('2d'); pg.fillStyle = cssv('--nodata'); pg.fillRect(0, 0, pc.width, pc.height); pg.strokeStyle = cssv('--base'); pg.lineWidth = dpr; pg.beginPath(); for (const o of [-6, 0, 6]) { pg.moveTo(o * dpr, 6 * dpr); pg.lineTo((o + 6) * dpr, 0); } pg.stroke();
-  const nodata = ctx.createPattern(pc, 'repeat'); if (nodata.setTransform) nodata.setTransform(new DOMMatrix([1 / (k * dpr), 0, 0, 1 / (k * dpr), 0, 0]));
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = surface; ctx.fillRect(0, 0, w, h);
-  ctx.save(); ctx.translate(tx, ty); ctx.scale(k, k);
-  const vis = [];
-  feats.forEach((f, i) => { if (!f.rings.length) return; if (f.bbox[2] * k + tx < 0 || f.bbox[0] * k + tx > w || f.bbox[3] * k + ty < 0 || f.bbox[1] * k + ty > h) return; vis.push(i); const x = M.info[i]; ctx.fillStyle = x.v == null ? nodata : M.colors[M.classOf(x.v)]; ctx.fill(f.path, 'evenodd'); });
-  ctx.lineWidth = 0.7 / k; ctx.strokeStyle = surface; ctx.lineJoin = 'round';
-  for (const i of vis) ctx.stroke(feats[i].path);
-  const hi = (i, lw) => { if (i < 0 || !feats[i]) return; ctx.lineWidth = (lw + 2.5) / k; ctx.strokeStyle = surface; ctx.stroke(feats[i].path); ctx.lineWidth = lw / k; ctx.strokeStyle = ink; ctx.stroke(feats[i].path); };
-  if (M.hover >= 0) hi(M.hover, 1.5);
-  if (M.sel && M.sel.k === M.geo) hi(M.sel.i, 2.5);
-  ctx.restore();
-  /* labels where the area is big enough on screen */
-  ctx.font = '600 11px ' + cssv('--font'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-  const used = [];
-  vis.map(i => ({i, f: feats[i]})).sort((a, b) => b.f.area - a.f.area).forEach(({i, f}) => {
-    const bw = (f.bbox[2] - f.bbox[0]) * k, bh = (f.bbox[3] - f.bbox[1]) * k; if (bh < 26) return;
-    const name = M.names[i], tw = ctx.measureText(name).width; if (tw + 14 > bw) return;
-    const x = f.cx * k + tx, y = f.cy * k + ty; if (x < tw / 2 || x > w - tw / 2 || y < 8 || y > h - 8) return;
-    const r = [x - tw / 2 - 3, y - 8, x + tw / 2 + 3, y + 8]; if (used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1])) return; used.push(r);
-    ctx.lineWidth = 3; ctx.strokeStyle = surface; ctx.globalAlpha = .85; ctx.strokeText(name, x, y); ctx.globalAlpha = 1; ctx.fillStyle = ink; ctx.fillText(name, x, y);
+  if (M.cur !== M.geo) { if (M.cur) M.map.removeLayer(M.groups[M.cur]); M.groups[M.geo].addTo(M.map); M.cur = M.geo; }
+  M.layers[M.geo].forEach((p, i) => styleArea(i));
+  if (M.sel && M.sel.k === M.geo) styleArea(M.sel.i);
+  /* cross-hatch areas with small populations, in a pane above the fills */
+  M.hatch.clearLayers();
+  M.info.forEach((x, i) => {
+    if (!(x && x.small && x.v != null)) return;
+    const hp = M.hp[M.geo];
+    if (!hp[i]) hp[i] = L.polygon(M.layers[M.geo][i].getLatLngs(), {renderer: M.hsvg, pane: 'hatch', className: 'm-xh', stroke: false, fillOpacity: 1, interactive: false});
+    M.hatch.addLayer(hp[i]);
   });
+  const sv = M.hsvg._container;
+  if (sv && !sv.querySelector('#m-xh')) sv.insertAdjacentHTML('afterbegin', '<defs><pattern id="m-xh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="rgba(20,20,20,.42)" stroke-width="1" fill="none"/></pattern></defs>');
 }
-function initMapEvents() {
-  const c = $('#m-canvas'), tip = $('#m-tip'), ptrs = new Map(); let moved = false, pinch = 0;
-  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const hit = (x, y) => { const px = (x - M.view.tx) / M.view.k, py = (y - M.view.ty) / M.view.k, feats = M.layers[M.geo]; for (let i = 0; i < feats.length; i++) if (inFeat(feats[i], px, py)) return i; return -1; };
-  const zoomAt = (x, y, f) => { const k2 = Math.max(4, Math.min(60000, M.view.k * f)), r = k2 / M.view.k; M.view = {k: k2, tx: x - (x - M.view.tx) * r, ty: y - (y - M.view.ty) * r}; drawMap(); };
-  c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, at(e)); moved = false; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
-  c.addEventListener('pointermove', e => {
-    const p = at(e);
-    if (ptrs.has(e.pointerId)) {
-      const o = ptrs.get(e.pointerId); ptrs.set(e.pointerId, p);
-      if (ptrs.size === 1) { const dx = p[0] - o[0], dy = p[1] - o[1]; if (Math.abs(dx) + Math.abs(dy) > 1) { moved = true; c.classList.add('drag'); } M.view.tx += dx; M.view.ty += dy; tip.hidden = true; drawMap(); }
-      else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch > 0) zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, d / pinch); pinch = d; moved = true; }
-      return;
-    }
-    const i = hit(p[0], p[1]);
-    if (i !== M.hover) { M.hover = i; drawMap(); }
-    if (i < 0) { tip.hidden = true; return; }
-    const x = M.info[i]; tip.textContent = '';
-    tip.append(el('div', {class: 'h', text: M.names[i]}));
-    if (x.seifa) tip.append(el('div', {class: 'r'}, el('b', {text: fInt(x.v)}), el('span', {text: SEIFA_SHORT[M.seiK] + ' score'})));
-    else if (x.rate == null) tip.append(el('div', {class: 'r'}, el('span', {text: 'No rate available'})));
-    else { tip.append(el('div', {class: 'r'}, el('b', {text: fRate(x.rate)}), el('span', {text: 'per 100,000'})), el('div', {class: 'r'}, el('b', {text: fInt(x.c)}), el('span', {text: measUnit(M.meas)}))); if (x.pct != null) tip.append(el('div', {class: 'r'}, el('b', {text: fPct(x.pct)}), el('span', {text: `on ${M.show === 'rate' || M.show === '1' ? 'a year' : M.show + ' years'} earlier`}))); }
-    tip.hidden = false; const tw = tip.offsetWidth, th = tip.offsetHeight, {w, h} = mapSize();
-    tip.style.left = Math.min(w - tw - 6, p[0] + 14) + 'px'; tip.style.top = Math.min(h - th - 6, p[1] + 14) + 'px';
-  });
-  const up = e => { const had = ptrs.has(e.pointerId); ptrs.delete(e.pointerId); c.classList.remove('drag'); pinch = 0; if (had && !moved && e.type === 'pointerup') { const p = at(e), i = hit(p[0], p[1]); if (i >= 0) selectArea(M.geo, i, false); } };
-  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
-  c.addEventListener('pointerleave', () => { if (M.hover !== -1) { M.hover = -1; drawMap(); } tip.hidden = true; });
-  c.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(p[0], p[1], Math.exp(-e.deltaY * 0.0015)); }, {passive: false});
-  c.addEventListener('dblclick', e => { const p = at(e); zoomAt(p[0], p[1], 2); });
-  c.addEventListener('keydown', e => { const {w, h} = mapSize(); const s = 60; if (e.key === '+' || e.key === '=') zoomAt(w / 2, h / 2, 1.5); else if (e.key === '-') zoomAt(w / 2, h / 2, 1 / 1.5); else if (e.key === 'ArrowLeft') { M.view.tx += s; drawMap(); } else if (e.key === 'ArrowRight') { M.view.tx -= s; drawMap(); } else if (e.key === 'ArrowUp') { M.view.ty += s; drawMap(); } else if (e.key === 'ArrowDown') { M.view.ty -= s; drawMap(); } else return; e.preventDefault(); });
-  $('#m-zin').addEventListener('click', () => { const {w, h} = mapSize(); zoomAt(w / 2, h / 2, 1.6); });
-  $('#m-zout').addEventListener('click', () => { const {w, h} = mapSize(); zoomAt(w / 2, h / 2, 1 / 1.6); });
-  $$('[data-jump]').forEach(b => b.addEventListener('click', () => { const j = JUMPS[b.dataset.jump]; fitBox(j ? [j[0], mercY(j[3]), j[2], mercY(j[1])] : layerBox(M.layers[M.geo]), j ? 1 : 0.9); }));
-}
-
 
 /* ---------- FUNNEL PLOT ---------- */
 const Z95 = 1.96, Z998 = 3.09;
@@ -1647,6 +1648,7 @@ function renderAbout() {
       li('Contains data from the Queensland Police Service, published on the ', link('Queensland Government open data portal', 'https://www.data.qld.gov.au/organization/police'), ' and the ', link('QPS Maps and statistics', 'https://www.police.qld.gov.au/maps-and-statistics'), ' page.'),
       li('Based on Australian Bureau of Statistics data (', link('ABS copyright and licence', 'https://www.abs.gov.au/website-privacy-copyright-and-disclaimer'), ').'),
       li('Based on Australian Institute of Health and Welfare material (', link('AIHW copyright and licence', 'https://www.aihw.gov.au/copyright'), ').')),
+    P('The basemap on the Map tab is © ', link('OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright'), ', available under the Open Database Licence. The map is drawn with ', link('Leaflet', 'https://leafletjs.com'), ' (BSD 2-Clause licence).'),
     H('Licence'),
     P('© 2026 James Ogilvie. Except where noted, the text, charts and derived data on this site are licensed under a ', link('Creative Commons Attribution 4.0 International licence (CC BY 4.0)', 'https://creativecommons.org/licenses/by/4.0/'), ': you may share and adapt them for any purpose, provided you give credit, link to the licence and indicate what you changed. The code is released under the ', link('MIT licence', 'https://github.com/jmogil/qld-crime-trends/blob/main/LICENSE-CODE'), '. The source data remain under their publishers’ licences (see Data attribution).'),
     P(B('Suggested citation: '), 'Ogilvie, J. (2026). ', el('i', {text: 'Queensland crime trends'}), ' [Interactive dashboard]. https://jmogil.github.io/qld-crime-trends/'),
@@ -2219,7 +2221,7 @@ async function init() {
   $$('#m-meas, #m-win, #m-show, #m-sidx, input[name="m-geo"], input[name="m-mode"]').forEach(i => i.addEventListener('change', renderMap));
   $('#home').addEventListener('click', () => { if (state.view === 'trends') window.scrollTo(0, 0); });
   window.addEventListener('hashchange', route);
-  let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (state.view === 'trends') renderTrends(); else if (state.view === 'map') drawMap(); else if (state.view === 'funnel') renderFunnel(); else if (state.view === 'mix') renderMix(); else if (state.view === 'victims') renderVictims(); else if (state.view === 'seifa') renderSeifa(); else if (state.view === 'custody') renderCustody(); }, 120); }).observe($('main'));
+  let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (state.view === 'trends') renderTrends(); else if (state.view === 'map') { if (M.map) { M.map.invalidateSize({pan: false}); if (M.auto) autoFit(); } drawMap(); } else if (state.view === 'funnel') renderFunnel(); else if (state.view === 'mix') renderMix(); else if (state.view === 'victims') renderVictims(); else if (state.view === 'seifa') renderSeifa(); else if (state.view === 'custody') renderCustody(); }, 120); }).observe($('main'));
   const retheme = () => { if (state.view === 'map' && M.ready) renderMap(); };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
   new MutationObserver(retheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
@@ -2229,7 +2231,7 @@ async function init() {
     setOff(0); state.loc = {k: 'q', i: 0}; locCombo.set('Queensland'); mixCombo.set('Queensland');
     const mf = $('#m-find input'); if (mf) mf.value = '';
     viqLoc = {k: 'q', i: 0}; if (viqCombo) { viqCombo.set('Queensland'); $('#viq-o').value = 0; }
-    M.sel = null; if (M.ready) fitBox(layerBox(M.layers[mapGeo()]));
+    M.sel = null; if (M.ready) M.map.fitBounds(M.groups[mapGeo()].getBounds(), {padding: [8, 8]});
     render();
   });
   route();

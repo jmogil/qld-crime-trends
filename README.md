@@ -137,6 +137,10 @@ endorsed this work.
 - Based on Australian Bureau of Statistics data (https://www.abs.gov.au/website-privacy-copyright-and-disclaimer).
 - Based on Australian Institute of Health and Welfare material (https://www.aihw.gov.au/copyright).
 
+The Map tab's basemap is © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), available under
+the Open Database Licence. The map is drawn with Leaflet 1.9.4 (https://leafletjs.com), included in
+`vendor/leaflet-1.9.4/` under its BSD 2-Clause licence.
+
 ## Licence
 
 © 2026 James Ogilvie.
