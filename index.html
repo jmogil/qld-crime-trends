@@ -202,6 +202,13 @@ tr.click:hover td{background:var(--accent-wash)}
 .rank{max-height:330px;overflow:auto;border:1px solid var(--hair);border-radius:8px}
 .about{max-width:76ch}
 .hb{display:grid;gap:7px;margin-top:8px}
+.whgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.whgrid{grid-template-columns:1fr}}
+.whtab{max-height:520px;overflow:auto;border:1px solid var(--hair);border-radius:8px}
+.whtab th button{all:unset;cursor:pointer;font-weight:600}.whtab th button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.whtab tr.on td{background:var(--wash);font-weight:600}
+.whtab th{white-space:nowrap}
+.dl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .hb-row{display:grid;grid-template-columns:minmax(96px,200px) 1fr;gap:10px;align-items:center;font-size:13px}
 .hb-row.sub .hb-lab{padding-left:14px;color:var(--ink-2)}
 .hb-row.sub2 .hb-lab{padding-left:28px}
@@ -242,7 +249,7 @@ footer{color:var(--muted);font-size:12px;padding:0 0 30px}
 .mapmode label{padding:8px 10px}
 .mapmode label b{font-size:14px}
 #v-victims .seg label,#v-trends .seg label,#v-seifa .seg label{padding:0 6px;font-size:12px}
-#v-trends .seg,#v-seifa .seg{flex-wrap:wrap}
+#v-trends .seg,#v-seifa .seg{flex-wrap:wrap}#v-watchhouse .seg{flex-wrap:wrap;height:auto}#v-watchhouse .seg label{min-height:34px}
 .hb-row{grid-template-columns:minmax(80px,112px) 1fr}
 .hb-bar{grid-template-columns:1fr 92px}
 .f-off select,.combo{width:100%}.field{flex:1 1 100%}#m-leaf{height:460px}}
@@ -268,6 +275,7 @@ footer{color:var(--muted);font-size:12px;padding:0 0 30px}
       <a href="#seifa" data-view="seifa">Disadvantage</a>
       <a href="#victims" data-view="victims">Victims</a>
       <a href="#custody" data-view="custody">Custody</a>
+      <a href="#watchhouse" data-view="watchhouse">Watch-house data</a>
       <a href="#about" data-view="about">About the data</a>
       <button type="button" id="reset" class="reset" title="Back to Queensland, offences against the person, offence rate">Reset</button>
     </nav>
@@ -697,6 +705,48 @@ footer{color:var(--muted);font-size:12px;padding:0 0 30px}
     <div class="cols">
       <div class="card"><h2>Young people: unsentenced (on remand)</h2><p class="sub" id="cuy-uns-s"></p><div class="legend" id="cuy-uns-leg"></div><div class="chart" id="cuy-uns"></div></div>
       <div class="card"><h2>Young people: Indigenous rate ratio</h2><p class="sub">First Nations rate of detention divided by the non-Indigenous rate, aged 10–17, each quarter.</p><div class="chart" id="cuy-ratio"></div></div>
+    </div>
+  </section>
+
+  <section id="v-watchhouse" class="view" hidden>
+    <p class="caution-line"><b>A snapshot of who is in custody at about 6 pm each day.</b> These are people held in police watch-houses at that moment, not everyone held during the day. Days when the snapshot could not be collected are left as gaps. <a href="#about">Read more in About the data</a></p>
+    <div class="card" id="wh-state">
+      <div class="card-head">
+        <div><h2 id="wh-h">People in watch-house custody, Queensland</h2><p class="sub" id="wh-s"></p></div>
+        <div class="filters">
+          <div class="field"><span class="lab">Split by</span><div class="seg" role="radiogroup" aria-label="Split by">
+            <input type="radio" name="wh-by" id="wh-by-age" value="age" checked><label for="wh-by-age">Adults and children</label>
+            <input type="radio" name="wh-by" id="wh-by-sex" value="sex"><label for="wh-by-sex">Sex</label>
+            <input type="radio" name="wh-by" id="wh-by-fn" value="fn"><label for="wh-by-fn">First Nations status</label>
+            <input type="radio" name="wh-by" id="wh-by-days" value="days"><label for="wh-by-days">Days in custody</label></div></div>
+          <div class="field"><span class="lab">Ages</span><div class="seg" role="radiogroup" aria-label="Ages">
+            <input type="radio" name="wh-g" id="wh-g-all" value="all" checked><label for="wh-g-all">All</label>
+            <input type="radio" name="wh-g" id="wh-g-a" value="Adult"><label for="wh-g-a">Adults</label>
+            <input type="radio" name="wh-g" id="wh-g-c" value="Child"><label for="wh-g-c">Children</label></div></div>
+        </div>
+      </div>
+      <div class="tiles" id="wh-tiles" style="margin-bottom:12px"></div>
+      <div class="legend" id="wh-leg"></div>
+      <div class="chart" id="wh-chart"></div>
+      <ul class="sub notes" id="wh-notes" style="margin:6px 0 0;padding-left:18px"></ul>
+      <details class="tbl" id="wh-tbl"><summary>Show as table</summary><div class="tblbody"></div></details>
+    </div>
+    <div class="cols">
+      <div class="card"><h2>Time in custody</h2><p class="sub" id="wh-days-s"></p><div class="legend" id="wh-days-leg"></div><div id="wh-days"></div><p class="sub" id="wh-days-n" style="margin-top:8px"></p></div>
+      <div class="card"><h2>Who is in custody</h2><p class="sub" id="wh-who-s"></p><div class="legend" id="wh-who-leg"></div><div id="wh-who"></div></div>
+    </div>
+    <div class="card" id="wh-houses">
+      <div class="card-head"><div><h2>Watch-houses</h2><p class="sub" id="wh-tab-s"></p></div></div>
+      <div class="whgrid">
+        <div class="whtab" id="wh-tab"></div>
+        <div><h3 id="wh-one-h" style="margin:0 0 2px"></h3><p class="sub" id="wh-one-s"></p><div class="legend" id="wh-one-leg"></div><div class="chart" id="wh-one"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Download the data</h2>
+      <p class="sub" id="wh-dl-s"></p>
+      <div class="dl"><a class="btn primary" id="wh-dl" href="data/watchhouse.csv" download="qld-watchhouse-snapshots.csv">Download all snapshots (CSV)</a><a href="https://open-crime-data.s3.ap-southeast-2.amazonaws.com/Crime%20Statistics/Persons%20Currently%20In%20Watchhouse%20Custody.pdf">Today&rsquo;s QPS PDF</a></div>
+      <p class="sub" style="margin-top:10px">One row per watch-house, age group and snapshot, plus the Queensland totals. Columns: snapshot_date, snapshot_time, watch_house, age_group, in_custody, male, female, sex_other, first_nations, non_indigenous, first_nations_status_other, days_0_2, days_3_7, days_over_7, longest_days. Contains data from the Queensland Police Service.</p>
     </div>
   </section>
 
@@ -1642,6 +1692,9 @@ function renderAbout() {
       li(B('Emergency: '), 'call Triple Zero (000) if a crime is happening now or a life is threatened.'),
       li(B('Non-urgent: '), 'contact Policelink on 131 444 (24 hours, 7 days) or report online.'),
       li(B('Anonymous: '), 'contact Crime Stoppers on 1800 333 000.')),
+    H('Watch-house custody (QPS)'),
+    P('The Watch-house data tab records the ', link('Persons Currently In Watchhouse Custody', 'https://open-crime-data.s3.ap-southeast-2.amazonaws.com/Crime%20Statistics/Persons%20Currently%20In%20Watchhouse%20Custody.pdf'), ' report that the Queensland Police Service publishes as a PDF each day, generated at about 6 pm. QPS replaces the PDF every day and does not keep earlier copies, so this site downloads it each evening (with later retries in case a download is missed) and adds the figures to a file that grows a day at a time. Days that could not be collected stay as gaps.'),
+    P('Each snapshot counts the people held in each watch-house at that moment, split into adults and children (under 18), by sex, by First Nations status and by how long they have been in custody, with the longest current stay. QPS lists only watch-houses holding someone. Before a snapshot is added, the watch-house rows are checked against the Queensland totals; they agree for custody, sex and First Nations status. The statewide split by days in custody differs from the sum of the watch-house rows, and QPS does not explain why, so both are kept as published.'),
     H('Data attribution'),
     P('The source data are used under Creative Commons Attribution licences. Their publishers have not reviewed or endorsed this site, and nothing here should be read as their view.'),
     el('ul', null,
@@ -1665,7 +1718,7 @@ function annualChart(host, cfg) {
   if (i1 < 0) { host.append(el('p', {class: 'sub', text: 'Not published for this selection.'})); return; }
   const W = Math.max(300, host.clientWidth || 800), H = cfg.height || 300, m = {l: 52, r: 66, t: 12, b: 28}, pw = W - m.l - m.r, ph = H - m.t - m.b;
   if (!(ymax > 0)) ymax = 1;
-  const step = niceStep(ymax * 1.04, 4.5), ytop = Math.ceil(ymax * 1.04 / step) * step, suf = cfg.suffix || '';
+  const step = cfg.int ? Math.max(1, niceStep(ymax * 1.04, 4.5)) : niceStep(ymax * 1.04, 4.5), ytop = Math.ceil(ymax * 1.04 / step) * step, suf = cfg.suffix || '', fmt = cfg.fmt || fRate;
   const x = i => m.l + (i1 === i0 ? pw / 2 : (i - i0) / (i1 - i0) * pw), y = v => m.t + ph - v / ytop * ph;
   const svg = sv('svg', {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', tabindex: 0, 'aria-label': cfg.aria});
   const dec = [0, 1, 2, 3].find(d => Math.abs(step * 10 ** d - Math.round(step * 10 ** d)) < 1e-6) ?? 2;
@@ -1686,7 +1739,7 @@ function annualChart(host, cfg) {
     ends.push({s, i: last, yy: y(s.vals[last]), v: s.vals[last]});
   });
   ends.sort((a, b) => a.yy - b.yy); let prevY = -99;
-  for (const e of ends) { svg.append(sv('circle', {cx: x(e.i), cy: e.yy, r: 4, fill: e.s.color, stroke: 'var(--surface)', 'stroke-width': 2})); if (e.yy - prevY >= 14 && e.i === i1) { svg.append(sv('text', {class: 'endlab', x: x(e.i) + 9, y: e.yy + 4, text: fRate(e.v) + suf})); prevY = e.yy; } }
+  for (const e of ends) { svg.append(sv('circle', {cx: x(e.i), cy: e.yy, r: 4, fill: e.s.color, stroke: 'var(--surface)', 'stroke-width': 2})); if (e.yy - prevY >= 14 && e.i === i1) { svg.append(sv('text', {class: 'endlab', x: x(e.i) + 9, y: e.yy + 4, text: fmt(e.v) + suf})); prevY = e.yy; } }
   const cross = sv('line', {y1: m.t, y2: m.t + ph, stroke: 'var(--muted)', 'stroke-width': 1, visibility: 'hidden'});
   const dots = cfg.series.map(s => sv('circle', {r: 4, fill: s.color, stroke: 'var(--surface)', 'stroke-width': 2, visibility: 'hidden'}));
   svg.append(cross, ...dots);
@@ -1698,7 +1751,7 @@ function annualChart(host, cfg) {
       if (v == null || (s.join && cfg.series.some(o => o !== s && o.color === s.color && o.vals[cur] != null))) { dots[k].setAttribute('visibility', 'hidden'); return; }
       dots[k].setAttribute('cx', x(cur)); dots[k].setAttribute('cy', y(v)); dots[k].setAttribute('visibility', 'visible');
       const key = el('i'); key.style.borderTopColor = s.color; if (s.dash) key.style.borderTopStyle = 'dashed';
-      tip.append(el('div', {class: 'r'}, key, el('b', {text: fRate(v) + suf}), el('span', {text: s.name})));
+      tip.append(el('div', {class: 'r'}, key, el('b', {text: fmt(v) + suf}), el('span', {text: s.name})));
     });
     tip.hidden = false; const px = x(cur) / W * host.clientWidth, tw = tip.offsetWidth;
     tip.style.left = (px + 14 + tw > host.clientWidth ? Math.max(0, px - tw - 14) : px + 14) + 'px'; tip.style.top = (m.t + 6) + 'px';
@@ -2153,6 +2206,107 @@ async function renderCustody() {
   }
 }
 
+/* ---------- WATCH-HOUSES ---------- */
+const WH_STATE = 'Queensland (all watch-houses)';
+const WH_NUM = ['in_custody', 'male', 'female', 'sex_other', 'first_nations', 'non_indigenous', 'first_nations_status_other', 'days_0_2', 'days_3_7', 'days_over_7', 'longest_days'];
+let WATCH = null, whSel = null, whSort = {k: 'name', dir: 1};
+function splitCSV(line) { const out = []; let cur = '', q = false; for (let i = 0; i < line.length; i++) { const ch = line[i]; if (q) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; } else if (ch === '"') q = true; else if (ch === ',') { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; }
+function getWatch() {
+  if (!WATCH) WATCH = fetch(DATA + 'watchhouse.csv', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('Could not load watchhouse.csv (' + r.status + ')'); return r.text(); }).then(txt => {
+    const lines = txt.trim().split(/\r?\n/), head = splitCSV(lines[0]), ix = Object.fromEntries(head.map((h, i) => [h, i]));
+    let recs = lines.slice(1).filter(l => l.trim()).map(l => { const c = splitCSV(l), o = {date: c[ix.snapshot_date], time: c[ix.snapshot_time], wh: c[ix.watch_house], g: c[ix.age_group]}; for (const k of WH_NUM) o[k] = +c[ix[k]]; return o; });
+    const lastTime = {}; recs.forEach(r => { if (!lastTime[r.date] || r.time > lastTime[r.date]) lastTime[r.date] = r.time; });
+    recs = recs.filter(r => r.time === lastTime[r.date]);  /* one snapshot per day: the latest */
+    const dates = Object.keys(lastTime).sort(), days = [];
+    for (let d = new Date(dates[0] + 'T00:00:00Z'), end = new Date(dates[dates.length - 1] + 'T00:00:00Z'); d <= end; d = new Date(d.getTime() + 864e5)) days.push(d.toISOString().slice(0, 10));
+    const by = {}; recs.forEach(r => { (by[r.date] = by[r.date] || []).push(r); });
+    return {days, by, time: lastTime, houses: [...new Set(recs.filter(r => r.wh !== WH_STATE).map(r => r.wh))].sort()};
+  });
+  return WATCH;
+}
+const whTime = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (!m) return t || ''; const h = +m[1]; return `${h % 12 || 12}${m[2] === '00' ? '' : ':' + m[2]} ${h < 12 ? 'am' : 'pm'}`; };
+const whDay = (d, o) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-AU', Object.assign({timeZone: 'UTC'}, o || {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'}));
+/* value of one column for a watch-house (or the state) and age group on a day; null if no snapshot that day, 0 if the watch-house was not listed */
+function whVal(W, d, wh, g, k) {
+  const rows = W.by[d]; if (!rows) return null;
+  let v = 0, hit = false;
+  for (const r of rows) if (r.wh === wh && (g === 'all' || r.g === g)) { v = k === 'longest_days' ? Math.max(v, r[k]) : v + r[k]; hit = true; }
+  return hit || wh !== WH_STATE ? v : (g === 'all' ? null : 0);
+}
+async function renderWatch() {
+  let W; try { W = await getWatch(); } catch (e) { return fatal(e); }
+  const D = W.days, L = D.length - 1, last = D[L], idx = D.map((_, i) => i), labels = D.map(d => whDay(d) + ', ' + whTime(W.time[d] || '')), ticks = D.map(d => whDay(d, {day: 'numeric', month: 'short'}));
+  const by = radio('wh-by'), gSel = by === 'age' ? 'all' : radio('wh-g');
+  $$('input[name="wh-g"]').forEach(i => { i.disabled = by === 'age'; });
+  const gName = {all: '', Adult: 'adults', Child: 'children'}[gSel];
+  const prevIdx = (() => { for (let i = L - 1; i >= 0; i--) if (W.by[D[i]]) return i; return -1; })();
+  const weekIdx = L >= 7 && W.by[D[L - 7]] ? L - 7 : -1, cmp = weekIdx >= 0 ? weekIdx : prevIdx;
+  const cmpLab = weekIdx >= 0 ? 'on a week earlier' : 'on the previous snapshot';
+  const sv1 = (g, k) => idx.map(i => whVal(W, D[i], WH_STATE, g, k));
+  const chg = (a, b) => (a != null && b > 0) ? (a / b - 1) * 100 : null;
+  /* ---- statewide trend ---- */
+  const defs = by === 'age' ? [['all', 'in_custody', 'All people', 'var(--accent)'], ['Adult', 'in_custody', 'Adults', 'var(--s1)'], ['Child', 'in_custody', 'Children (under 18)', 'var(--s2)']]
+    : by === 'sex' ? [[gSel, 'male', 'Male', 'var(--s1)'], [gSel, 'female', 'Female', 'var(--s2)'], [gSel, 'sex_other', 'Other', 'var(--s4)']]
+    : by === 'fn' ? [[gSel, 'first_nations', 'First Nations', 'var(--s3)'], [gSel, 'non_indigenous', 'Non-Indigenous', 'var(--s7)'], [gSel, 'first_nations_status_other', 'Other or not stated', 'var(--s4)']]
+    : [[gSel, 'days_0_2', '0 to 2 days', 'var(--s5)'], [gSel, 'days_3_7', '3 to 7 days', 'var(--s1)'], [gSel, 'days_over_7', 'More than 7 days', 'var(--s2)']];
+  const series = defs.map(([g, k, name, color]) => ({name, color, vals: sv1(g, k)})).filter(s => s.vals.some(v => v > 0) || !/Other/.test(s.name));
+  const first = D[0];
+  $('#wh-h').textContent = `People in watch-house custody, Queensland${gName ? ', ' + gName : ''}`;
+  $('#wh-s').textContent = `Number held at the daily snapshot (about 6 pm), ${whDay(first, {day: 'numeric', month: 'long', year: 'numeric'})} to ${whDay(last, {day: 'numeric', month: 'long', year: 'numeric'})}.`;
+  const A = whVal(W, last, WH_STATE, 'Adult', 'in_custody') || 0, C = whVal(W, last, WH_STATE, 'Child', 'in_custody') || 0;
+  const tileEl = (k, v, unit, d, n) => { const t = el('div', {class: 'tile'}, el('div', {class: 'k', text: k})); const vv = el('div', {class: 'v', text: v}); if (unit) vv.append(' ', el('small', {text: unit})); t.append(vv); if (d != null && isFinite(d)) t.append(el('div', {class: 'd'}, el('span', {class: d > 0 ? 'arrow-up' : d < 0 ? 'arrow-down' : '', text: d > 0 ? '▲ ' : d < 0 ? '▼ ' : ''}), el('b', {text: fPct(d)}), ' ' + cmpLab)); if (n) t.append(el('div', {class: 'n', text: n})); return t; };
+  const at = (g, k, i) => i >= 0 ? whVal(W, D[i], WH_STATE, g, k) : null;
+  const over = (at('Adult', 'days_over_7', L) || 0) + (at('Child', 'days_over_7', L) || 0);
+  const tiles = $('#wh-tiles'); tiles.textContent = '';
+  tiles.append(tileEl(`In custody, ${whDay(last)} ${whTime(W.time[last])}`, fInt(A + C), 'people', chg(A + C, cmp >= 0 ? at('all', 'in_custody', cmp) : null), `${fInt(A)} adults · ${fInt(C)} children`),
+    tileEl('Children in custody', fInt(C), '', chg(C, cmp >= 0 ? at('Child', 'in_custody', cmp) : null), `${fInt(at('Child', 'days_over_7', L) || 0)} held more than 7 days`),
+    tileEl('Held more than 7 days', fInt(over), 'people', chg(over, cmp >= 0 ? (at('Adult', 'days_over_7', cmp) || 0) + (at('Child', 'days_over_7', cmp) || 0) : null), `Longest current stay: ${at('Adult', 'longest_days', L) || 0} days (adult), ${at('Child', 'longest_days', L) || 0} days (child)`));
+  legend($('#wh-leg'), series);
+  annualChart($('#wh-chart'), {years: idx, labels, tickLabels: ticks, tickEvery: 7, series, fmt: fInt, int: true, aria: 'Line chart of people in watch-house custody in Queensland each day'});
+  const nt = $('#wh-notes'); nt.textContent = '';
+  const notes = [];
+  const nSnap = D.filter(d => W.by[d]).length;
+  if (nSnap < 2) notes.push(`Recording began with the snapshot of ${whDay(first, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}. A new point is added each evening.`);
+  if (nSnap < D.length) notes.push(`${D.length - nSnap} day${D.length - nSnap === 1 ? '' : 's'} without a snapshot ${D.length - nSnap === 1 ? 'is' : 'are'} left as ${D.length - nSnap === 1 ? 'a gap' : 'gaps'}.`);
+  if (by === 'days') notes.push('Days in custody as QPS publishes them for the whole state. The statewide split differs from the sum of the watch-house rows (see Time in custody).');
+  notes.forEach(t => nt.append(el('li', {text: t})));
+  simpleTable($('#wh-tbl'), ['Snapshot', ...series.map(s => s.name)], idx.filter(i => W.by[D[i]]).map(i => [labels[i], ...series.map(s => fInt(s.vals[i]))]).reverse(),
+    idx.filter(i => W.by[D[i]]).map(i => [D[i], ...series.map(s => s.vals[i])]).reverse());
+  /* ---- time in custody (latest snapshot, statewide as published) ---- */
+  const gs = [['Adult', 'Adults', 'var(--s1)'], ['Child', 'Children', 'var(--s2)']];
+  swLegend($('#wh-days-leg'), gs.map(([, name, color]) => ({name, color})));
+  const pct = (v, t) => t > 0 ? ` (${Math.round(v / t * 100)}%)` : '';
+  hbars($('#wh-days'), [['days_0_2', '0 to 2 days'], ['days_3_7', '3 to 7 days'], ['days_over_7', 'More than 7 days']].map(([k, label]) => ({label, bars: gs.map(([g, , color]) => { const v = at(g, k, L) || 0, t = at(g, 'in_custody', L) || 0; return {v, color, text: fInt(v) + pct(v, t)}; })})));
+  $('#wh-days-s').textContent = `How long people in custody at ${whTime(W.time[last])} on ${whDay(last, {weekday: 'long', day: 'numeric', month: 'long'})} had been held, as QPS publishes it for the whole state.`;
+  const sumH = (g, k) => (W.by[last] || []).filter(r => r.wh !== WH_STATE && r.g === g).reduce((a, r) => a + r[k], 0);
+  const dA = sumH('Adult', 'days_3_7') - (at('Adult', 'days_3_7', L) || 0), dC = sumH('Child', 'days_3_7') - (at('Child', 'days_3_7', L) || 0);
+  $('#wh-days-n').textContent = `Longest current stay: ${at('Adult', 'longest_days', L) || 0} days for an adult, ${at('Child', 'longest_days', L) || 0} days for a child.` + ((dA || dC) ? ` Adding up the watch-house rows instead gives ${fInt(sumH('Adult', 'days_3_7'))} adults and ${fInt(sumH('Child', 'days_3_7'))} children at 3 to 7 days, and ${fInt(sumH('Adult', 'days_over_7'))} adults and ${fInt(sumH('Child', 'days_over_7'))} children at more than 7 days. QPS does not explain the difference; the other columns add up.` : '');
+  /* ---- who is in custody (latest snapshot) ---- */
+  swLegend($('#wh-who-leg'), gs.map(([, name, color]) => ({name, color})));
+  const whoRows = [['h', 'Sex'], ['male', 'Male'], ['female', 'Female'], ['sex_other', 'Other'], ['h', 'First Nations status'], ['first_nations', 'First Nations'], ['non_indigenous', 'Non-Indigenous'], ['first_nations_status_other', 'Other or not stated']]
+    .filter(([k]) => k === 'h' || gs.some(([g]) => (at(g, k, L) || 0) > 0) || !/other/.test(k));
+  hbars($('#wh-who'), whoRows.map(([k, label]) => k === 'h' ? {label, bars: []} : {label, sub: 1, bars: gs.map(([g, , color]) => { const v = at(g, k, L) || 0, t = at(g, 'in_custody', L) || 0; return {v, color, text: fInt(v) + pct(v, t)}; })}));
+  $('#wh-who-s').textContent = `People in custody at ${whTime(W.time[last])} on ${whDay(last, {weekday: 'long', day: 'numeric', month: 'long'})}, by sex and First Nations status, as published by QPS.`;
+  /* ---- watch-house table and selected watch-house trend ---- */
+  const rows = W.houses.map(h => { const v = k => g => whVal(W, last, h, g, k) || 0; return {h, a: v('in_custody')('Adult'), c: v('in_custody')('Child'), d0: v('days_0_2')('all'), d1: v('days_3_7')('all'), d2: v('days_over_7')('all'), lg: v('longest_days')('all')}; }).filter(r => r.a + r.c > 0);
+  rows.forEach(r => { r.t = r.a + r.c; });
+  const cols = [['name', 'Watch-house'], ['a', 'Adults'], ['c', 'Children'], ['t', 'Total'], ['d0', '0–2 days'], ['d1', '3–7 days'], ['d2', 'Over 7 days'], ['lg', 'Longest stay (days)']];
+  rows.sort((p, q) => whSort.k === 'name' ? p.h.localeCompare(q.h) * whSort.dir : ((q[whSort.k] - p[whSort.k]) * whSort.dir || p.h.localeCompare(q.h)));
+  if (!whSel || !W.houses.includes(whSel)) whSel = W.houses.includes('Brisbane Watch-house') ? 'Brisbane Watch-house' : rows.length ? rows[0].h : W.houses[0];
+  $('#wh-tab-s').textContent = `${rows.length} watch-houses held someone at ${whTime(W.time[last])} on ${whDay(last, {weekday: 'long', day: 'numeric', month: 'long'})}. QPS lists only watch-houses holding someone, so a watch-house missing from a snapshot is counted as zero. Select a row to see its daily trend.`;
+  const thead = el('tr'); cols.forEach(([k, lab], i) => { const b = el('button', {type: 'button', text: lab + (whSort.k === k ? (whSort.dir > 0 ? (k === 'name' ? ' ▲' : ' ▼') : (k === 'name' ? ' ▼' : ' ▲')) : '')}); b.addEventListener('click', () => { whSort = {k, dir: whSort.k === k ? -whSort.dir : 1}; renderWatch(); }); thead.append(el('th', {class: i ? 'num' : '', 'aria-sort': whSort.k === k ? (whSort.dir > 0) === (k === 'name') ? 'ascending' : 'descending' : 'none'}, b)); });
+  const tb = el('tbody');
+  rows.forEach(r => { const tr = el('tr', {class: 'click' + (r.h === whSel ? ' on' : ''), tabindex: 0}, el('td', {text: r.h}), ...['a', 'c', 't', 'd0', 'd1', 'd2', 'lg'].map(k => el('td', {class: 'num', text: fInt(r[k])}))); const go = () => { whSel = r.h; renderWatch(); }; tr.addEventListener('click', go); tr.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); tb.append(tr); });
+  const tab = $('#wh-tab'), keep = tab.scrollTop; tab.textContent = ''; tab.append(el('table', null, el('thead', null, thead), tb)); tab.scrollTop = keep;
+  const one = [['Adult', 'Adults', 'var(--s1)'], ['Child', 'Children', 'var(--s2)']].map(([g, name, color]) => ({name, color, vals: idx.map(i => whVal(W, D[i], whSel, g, 'in_custody'))})).filter(s => s.vals.some(v => v > 0));
+  $('#wh-one-h').textContent = whSel;
+  $('#wh-one-s').textContent = 'People held at the daily snapshot.';
+  legend($('#wh-one-leg'), one);
+  if (one.length) annualChart($('#wh-one'), {years: idx, labels, tickLabels: ticks, tickEvery: 7, series: one, fmt: fInt, int: true, height: 240, aria: `Line chart of people held in ${whSel} each day`});
+  else { $('#wh-one').textContent = ''; $('#wh-one').append(el('p', {class: 'sub', text: 'Nobody was held here at any recorded snapshot.'})); }
+  $('#wh-dl-s').textContent = `Every snapshot recorded so far: ${fInt(nSnap)} day${nSnap === 1 ? '' : 's'}, ${whDay(first, {day: 'numeric', month: 'long', year: 'numeric'})} to ${whDay(last, {day: 'numeric', month: 'long', year: 'numeric'})}. A new snapshot is added each evening.`;
+}
+
 /* ---------- tab introductions ---------- */
 const INTRO = {
   trends: 'How often crime is reported in Queensland and how that has changed since 2001. Choose a place and a type of crime to see three measures over time: offences reported to police, offenders (adults and young people), and victims. All three are shown per 100,000 people by default so places of different sizes can be compared; switch to numbers to see the counts themselves. Police count an offender each time they take action over an offence, so one person can be counted more than once.',
@@ -2163,6 +2317,7 @@ const INTRO = {
   seifa: 'Whether crime rates are higher in more disadvantaged areas. Each area’s rate is compared with its ABS score for social and economic disadvantage, which is based on the 2021 Census. This shows a pattern across areas, not cause and effect. The scores describe areas, not the individual people who offend or are victimised.',
   victims: 'People recorded by police as victims of crime. Victim numbers from the Queensland Police Service are updated monthly by place and type of crime. Yearly detail from the ABS covers victims’ age and sex, their relationship to the offender, family and domestic violence, and how long sexual assaults take to be reported. One person can be counted more than once.',
   custody: 'How many adults are in prison and young people are in youth detention in Queensland, and how this has changed. Results are shown by sex and by Aboriginal and Torres Strait Islander status, along with the share held on remand (in custody but not yet sentenced).',
+  watchhouse: 'How many people Queensland police are holding in watch-houses (police cells) each evening, from the snapshot QPS publishes at about 6 pm every day. It shows adults and children, how long they have been held, who they are, and each watch-house. The figures build up one day at a time from the first snapshot this site recorded, and every recorded snapshot can be downloaded as a CSV file.',
   about: 'Where the figures come from, what they count and how the rates are worked out, along with cautions for reading them.'
 };
 function buildIntros() {
@@ -2184,7 +2339,7 @@ function buildIntros() {
 }
 
 /* ---------- routing & wiring ---------- */
-const VIEWS = ['trends', 'changes', 'map', 'funnel', 'mix', 'seifa', 'victims', 'custody', 'about'];
+const VIEWS = ['trends', 'changes', 'map', 'funnel', 'mix', 'seifa', 'victims', 'custody', 'watchhouse', 'about'];
 let locCombo;
 function fatal(e) { const f = $('#fatal'); f.hidden = false; f.textContent = (e && e.message ? e.message : String(e)) + '. If you opened this page straight from a folder, serve it through a web server instead (for example: python3 -m http.server).'; }
 function route() {
@@ -2195,7 +2350,7 @@ function route() {
   $$('nav.tabs a').forEach(a => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   render();
 }
-function render() { if (!META) return; if (state.view === 'trends') renderTrends(); else if (state.view === 'changes') renderChanges(); else if (state.view === 'map') renderMap(); else if (state.view === 'funnel') renderFunnel(); else if (state.view === 'mix') { mixCombo.set(locName(state.loc)); renderMix(); } else if (state.view === 'victims') renderVictims(); else if (state.view === 'seifa') renderSeifa(); else if (state.view === 'custody') renderCustody(); else renderAbout(); }
+function render() { if (!META) return; if (state.view === 'trends') renderTrends(); else if (state.view === 'changes') renderChanges(); else if (state.view === 'map') renderMap(); else if (state.view === 'funnel') renderFunnel(); else if (state.view === 'mix') { mixCombo.set(locName(state.loc)); renderMix(); } else if (state.view === 'victims') renderVictims(); else if (state.view === 'seifa') renderSeifa(); else if (state.view === 'custody') renderCustody(); else if (state.view === 'watchhouse') renderWatch(); else renderAbout(); }
 async function init() {
   buildIntros();
   try { [META, POP] = await Promise.all([getJSON('meta.json'), getJSON('pop.json')]); } catch (e) { return fatal(e); }
@@ -2209,6 +2364,7 @@ async function init() {
   $$('#m-win, #f-win, #s-win').forEach(mw => META.win_end.forEach((e, k) => mw.append(el('option', {value: k, text: monthLabel(e)}))));
   $$('#v-seifa select:not(.offsel), #v-seifa input').forEach(i => i.addEventListener('change', renderSeifa));
   $$('#v-custody input').forEach(i => i.addEventListener('change', renderCustody));
+  $$('#v-watchhouse input').forEach(i => i.addEventListener('change', renderWatch));
   const xp = $('#x-parent'); xp.append(el('option', {value: 'all', text: 'All offences, by division'}));
   META.offences.filter(o => META.offences.some(c => c.parent === o.id)).forEach(o => xp.append(el('option', {value: o.id, text: '\u00A0\u00A0\u00A0'.repeat(o.lvl) + o.name})));
   mixCombo = combo($('#x-loc'), {initial: 'Queensland', placeholder: 'Search LGAs and police divisions', groups: () => placeGroups(true), onPick: it => { state.loc = it.loc; locCombo.set(locName(it.loc)); renderMix(); }});
@@ -2221,7 +2377,7 @@ async function init() {
   $$('#m-meas, #m-win, #m-show, #m-sidx, input[name="m-geo"], input[name="m-mode"]').forEach(i => i.addEventListener('change', renderMap));
   $('#home').addEventListener('click', () => { if (state.view === 'trends') window.scrollTo(0, 0); });
   window.addEventListener('hashchange', route);
-  let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (state.view === 'trends') renderTrends(); else if (state.view === 'map') { if (M.map) { M.map.invalidateSize({pan: false}); if (M.auto) autoFit(); } drawMap(); } else if (state.view === 'funnel') renderFunnel(); else if (state.view === 'mix') renderMix(); else if (state.view === 'victims') renderVictims(); else if (state.view === 'seifa') renderSeifa(); else if (state.view === 'custody') renderCustody(); }, 120); }).observe($('main'));
+  let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (state.view === 'trends') renderTrends(); else if (state.view === 'map') { if (M.map) { M.map.invalidateSize({pan: false}); if (M.auto) autoFit(); } drawMap(); } else if (state.view === 'funnel') renderFunnel(); else if (state.view === 'mix') renderMix(); else if (state.view === 'victims') renderVictims(); else if (state.view === 'seifa') renderSeifa(); else if (state.view === 'custody') renderCustody(); else if (state.view === 'watchhouse') renderWatch(); }, 120); }).observe($('main'));
   const retheme = () => { if (state.view === 'map' && M.ready) renderMap(); };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
   new MutationObserver(retheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});

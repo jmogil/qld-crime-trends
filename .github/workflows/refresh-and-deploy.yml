@@ -1,15 +1,30 @@
 # Deploys the dashboard to GitHub Pages.
 # - On every push to main: publish the site as it is in the repository.
-# - On the 20th of each month (and when run by hand): download the latest QPS files,
+# - On the 20th of each month (and when run by hand with task "all"): download the latest QPS files,
 #   rebuild data/, commit the result, then publish.
+# - Every day: record the QPS watch-house custody snapshot (published about 6 pm Brisbane time) in
+#   data/watchhouse.csv. The main run is at 8:07 pm Brisbane time; four later runs catch the same
+#   snapshot if GitHub delays or drops a scheduled run. A snapshot already recorded is skipped, and
+#   the site is only republished when something new was committed.
 name: Refresh data and deploy
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 1 20 * *"   # 01:17 UTC on the 20th = 11:17 am Brisbane
+    - cron: "17 1 20 * *"   # 01:17 UTC on the 20th = 11:17 am Brisbane: monthly QPS refresh
+    - cron: "7 10 * * *"    # 8:07 pm Brisbane: watch-house snapshot
+    - cron: "7 14 * * *"    # 12:07 am Brisbane: watch-house retry
+    - cron: "7 20 * * *"    # 6:07 am Brisbane: watch-house retry
+    - cron: "7 2 * * *"     # 12:07 pm Brisbane: watch-house retry
+    - cron: "37 7 * * *"    # 5:37 pm Brisbane: last retry before the next snapshot
   workflow_dispatch:
+    inputs:
+      task:
+        description: "all = monthly QPS refresh and watch-house snapshot; watchhouse = snapshot only"
+        type: choice
+        options: [all, watchhouse]
+        default: all
 
 permissions:
   contents: write
@@ -21,41 +36,79 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  update:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
 
       - name: Set up Python
-        if: github.event_name != 'push'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Download QPS files and rebuild the data
-        if: github.event_name != 'push'
+        if: github.event.schedule == '17 1 20 * *' || (github.event_name == 'workflow_dispatch' && inputs.task == 'all')
         run: |
           pip install pandas numpy openpyxl
           mkdir -p raw
           cp source-files/* raw/
           python build_data.py --raw raw --out data --download-qps --report refresh_report.md
 
-      - name: Commit the refreshed data
-        if: github.event_name != 'push'
+      - name: Record the watch-house snapshot
+        id: wh
+        continue-on-error: true
+        run: |
+          command -v pdftotext > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils > /dev/null; }
+          set +e
+          python build_watchhouse.py
+          code=$?
+          set -e
+          if [ "$code" -eq 1 ]; then exit 1; fi
+
+      - name: Commit new data
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data refresh_report.md
+          git add data archive
+          [ -f refresh_report.md ] && git add refresh_report.md
           if git diff --cached --quiet; then
             echo "No changes to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            git commit -m "Refresh data ($(date -u +%Y-%m-%d))"
-            git push
+            if [ "${{ github.event.schedule }}" = "17 1 20 * *" ] || [ "${{ inputs.task }}" = "all" ]; then
+              msg="Refresh data ($(date -u +%Y-%m-%d))"
+            else
+              msg="Watch-house snapshot ($(TZ=Australia/Brisbane date +%Y-%m-%d))"
+            fi
+            git commit -q -m "$msg"
+            git pull -q --rebase
+            git push -q
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Flag a failed watch-house update
+        if: steps.wh.outcome == 'failure'
+        run: |
+          echo "::error::The watch-house PDF could not be downloaded, read or checked. See the 'Record the watch-house snapshot' step."
+          exit 1
+
+  deploy:
+    needs: update
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.update.outputs.changed == 'true') }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Assemble the site
         run: |
