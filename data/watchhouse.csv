@@ -1,59 +1,191 @@
-snapshot_date,snapshot_time,watch_house,age_group,in_custody,male,female,sex_other,first_nations,non_indigenous,first_nations_status_other,days_0_2,days_3_7,days_over_7,longest_days
-2026-12-03,18:00,Queensland (all watch-houses),Adult,588,446,142,0,207,379,2,289,193,106,17
-2026-12-03,18:00,Queensland (all watch-houses),Child,90,85,5,0,56,34,0,35,20,35,18
-2026-12-03,18:00,Aurukun Station,Adult,2,2,0,0,1,0,1,2,0,0,0
-2026-12-03,18:00,Ayr Station,Adult,6,6,0,0,5,1,0,0,5,1,8
-2026-12-03,18:00,Beenleigh Watch-house,Adult,18,10,8,0,3,15,0,14,3,1,9
-2026-12-03,18:00,Beenleigh Watch-house,Child,2,2,0,0,0,2,0,0,1,1,11
-2026-12-03,18:00,Brisbane Watch-house,Adult,85,56,29,0,16,69,0,33,34,18,17
-2026-12-03,18:00,Brisbane Watch-house,Child,19,18,1,0,8,11,0,6,6,7,17
-2026-12-03,18:00,Bundaberg Watch-house,Adult,13,9,4,0,3,10,0,6,6,1,10
-2026-12-03,18:00,Caboolture Watch-house,Adult,22,18,4,0,6,16,0,14,7,1,16
-2026-12-03,18:00,Caboolture Watch-house,Child,2,2,0,0,0,2,0,2,0,0,2
-2026-12-03,18:00,Cairns Watch-house,Adult,56,45,11,0,39,17,0,21,20,15,11
-2026-12-03,18:00,Cairns Watch-house,Child,6,6,0,0,6,0,0,2,0,4,11
-2026-12-03,18:00,Caloundra Watch-house,Adult,7,7,0,0,1,6,0,5,2,0,4
-2026-12-03,18:00,Caloundra Watch-house,Child,5,5,0,0,2,3,0,1,1,3,17
-2026-12-03,18:00,Cleveland Watch-house,Adult,5,3,2,0,0,5,0,3,2,0,6
-2026-12-03,18:00,Cooktown Station,Adult,2,2,0,0,2,0,0,2,0,0,0
-2026-12-03,18:00,Coolangatta Watch-house,Adult,7,7,0,0,0,7,0,3,4,0,7
-2026-12-03,18:00,Dalby Watch-house,Adult,4,0,4,0,3,1,0,1,3,0,7
-2026-12-03,18:00,Dalby Watch-house,Child,1,1,0,0,0,1,0,1,0,0,1
-2026-12-03,18:00,Doomadgee Watch-house,Adult,2,2,0,0,2,0,0,1,1,0,3
-2026-12-03,18:00,Gladstone Watch-house,Adult,8,4,4,0,1,7,0,3,5,0,6
-2026-12-03,18:00,Gladstone Watch-house,Child,6,6,0,0,4,2,0,0,2,4,18
-2026-12-03,18:00,Gympie Watch-house,Adult,10,7,3,0,3,7,0,4,3,3,15
-2026-12-03,18:00,Hervey Bay Watch-house,Adult,3,2,1,0,0,3,0,2,1,0,7
-2026-12-03,18:00,Innisfail Watch-house,Adult,13,13,0,0,10,3,0,7,4,2,8
-2026-12-03,18:00,Ipswich District Watch-house,Adult,42,28,14,0,6,36,0,27,9,6,17
-2026-12-03,18:00,Ipswich District Watch-house,Child,5,5,0,0,1,4,0,1,2,2,15
-2026-12-03,18:00,Kingaroy Watch-house,Adult,1,1,0,0,1,0,0,1,0,0,2
-2026-12-03,18:00,Kowanyama Station,Adult,1,1,0,0,1,0,0,1,0,0,0
-2026-12-03,18:00,Longreach Watch-house,Adult,1,1,0,0,0,1,0,0,1,0,3
-2026-12-03,18:00,Mackay Watch-house,Adult,22,19,3,0,8,14,0,9,12,1,8
-2026-12-03,18:00,Mareeba Watch-house,Adult,15,15,0,0,10,5,0,5,6,4,13
-2026-12-03,18:00,Mareeba Watch-house,Child,1,1,0,0,1,0,0,0,0,1,10
-2026-12-03,18:00,Maroochydore Watch-house,Adult,26,22,4,0,1,25,0,13,11,2,14
-2026-12-03,18:00,Maryborough Watch-house,Adult,4,4,0,0,1,3,0,4,0,0,2
-2026-12-03,18:00,Mossman Station,Adult,10,10,0,0,8,2,0,3,7,0,6
-2026-12-03,18:00,Mount Isa Watch-house,Adult,19,15,4,0,19,0,0,6,8,5,13
-2026-12-03,18:00,Mount Isa Watch-house,Child,4,4,0,0,4,0,0,3,1,0,3
-2026-12-03,18:00,Murgon Watch-house,Adult,1,1,0,0,1,0,0,1,0,0,2
-2026-12-03,18:00,Murgon Watch-house,Child,7,7,0,0,7,0,0,3,3,1,16
-2026-12-03,18:00,Pine Rivers Watch-house,Adult,10,6,4,0,1,9,0,4,3,3,8
-2026-12-03,18:00,Pine Rivers Watch-house,Child,2,2,0,0,0,2,0,0,2,0,5
-2026-12-03,18:00,Redcliffe Watch-house,Adult,2,2,0,0,0,2,0,2,0,0,0
-2026-12-03,18:00,Richlands Watch-house,Adult,20,12,8,0,6,13,1,10,9,1,15
-2026-12-03,18:00,Rockhampton Watch-house,Adult,19,15,4,0,9,10,0,11,7,1,8
-2026-12-03,18:00,Rockhampton Watch-house,Child,2,2,0,0,2,0,0,0,2,0,6
-2026-12-03,18:00,Roma Watch-house,Adult,3,3,0,0,1,2,0,3,0,0,1
-2026-12-03,18:00,Southport Watch-house,Adult,51,40,11,0,5,46,0,28,18,5,15
-2026-12-03,18:00,Southport Watch-house,Child,3,3,0,0,0,3,0,0,0,3,9
-2026-12-03,18:00,Thursday Island Station,Adult,1,1,0,0,0,1,0,0,1,0,3
-2026-12-03,18:00,Toowoomba Watch-house,Adult,20,18,2,0,5,15,0,16,3,1,9
-2026-12-03,18:00,Toowoomba Watch-house,Child,4,3,1,0,2,2,0,1,0,3,15
-2026-12-03,18:00,Townsville Watch-house,Adult,43,37,6,0,23,20,0,22,21,0,7
-2026-12-03,18:00,Townsville Watch-house,Child,18,15,3,0,16,2,0,12,3,3,14
-2026-12-03,18:00,Warwick Watch-house,Adult,9,2,7,0,3,6,0,2,1,6,15
-2026-12-03,18:00,Whitsunday Watch-house,Adult,5,0,5,0,3,2,0,0,4,1,12
-2026-12-03,18:00,Woorabinda Watch-house,Child,3,3,0,0,3,0,0,3,0,0,0
+snapshot_date,snapshot_time,watch_house,age_group,in_custody,male,female,sex_other,first_nations,non_indigenous,first_nations_status_other,days_0_2,days_3_7,days_over_7,longest_days,source
+2024-11-29,06:00,Queensland (all watch-houses),Adult,289,236,52,0,90,196,0,113,154,22,18,internet_archive
+2024-11-29,06:00,Queensland (all watch-houses),Child,18,12,6,0,15,3,0,13,5,0,5,internet_archive
+2024-11-29,06:00,Aurukun Station,Adult,1,1,0,0,1,0,0,0,1,0,1,internet_archive
+2024-11-29,06:00,Bowen Station,Adult,1,1,0,0,0,1,0,1,0,0,0,internet_archive
+2024-11-29,06:00,Brisbane Watch-house,Adult,50,40,10,0,8,40,0,16,31,3,9,internet_archive
+2024-11-29,06:00,Bundaberg Watch-house,Adult,5,5,0,0,0,5,0,0,5,0,2,internet_archive
+2024-11-29,06:00,Bundaberg Watch-house,Child,1,1,0,0,0,1,0,0,1,0,1,internet_archive
+2024-11-29,06:00,Caboolture Watch-house,Adult,2,2,0,0,1,1,0,2,0,0,0,internet_archive
+2024-11-29,06:00,Cairns Watch-house,Adult,23,22,1,0,17,6,0,5,17,1,16,internet_archive
+2024-11-29,06:00,Cairns Watch-house,Child,5,3,2,0,5,0,0,5,0,0,0,internet_archive
+2024-11-29,06:00,Caloundra Watch-house,Adult,19,5,14,0,11,8,0,1,12,6,13,internet_archive
+2024-11-29,06:00,Charleville Watch-house,Adult,1,1,0,0,0,1,0,0,1,0,2,internet_archive
+2024-11-29,06:00,Cleveland Watch-house,Adult,4,3,1,0,0,4,0,3,1,0,1,internet_archive
+2024-11-29,06:00,Dalby Watch-house,Adult,1,1,0,0,0,1,0,1,0,0,0,internet_archive
+2024-11-29,06:00,Doomadgee Watch-house,Adult,2,2,0,0,2,0,0,2,0,0,0,internet_archive
+2024-11-29,06:00,Emerald Watch-house,Adult,1,0,1,0,0,1,0,1,0,0,0,internet_archive
+2024-11-29,06:00,Gladstone Watch-house,Adult,1,1,0,0,0,1,0,0,1,0,2,internet_archive
+2024-11-29,06:00,Gympie Watch-house,Adult,3,0,3,0,0,3,0,1,2,0,4,internet_archive
+2024-11-29,06:00,Hervey Bay Watch-house,Adult,3,3,0,0,2,1,0,1,2,0,1,internet_archive
+2024-11-29,06:00,Ipswich District Watch-house,Adult,15,15,0,0,2,13,0,10,5,0,2,internet_archive
+2024-11-29,06:00,Ipswich District Watch-house,Child,1,0,1,0,1,0,0,1,0,0,0,internet_archive
+2024-11-29,06:00,Kowanyama Station,Adult,3,2,1,0,3,0,0,3,0,0,0,internet_archive
+2024-11-29,06:00,Logan District Watch-house,Adult,8,6,2,0,1,7,0,4,4,0,3,internet_archive
+2024-11-29,06:00,Logan District Watch-house,Child,1,0,1,0,1,0,0,1,0,0,0,internet_archive
+2024-11-29,06:00,Mackay Watch-house,Adult,10,8,2,0,6,4,0,5,4,1,7,internet_archive
+2024-11-29,06:00,Mareeba Watch-house,Adult,1,1,0,0,1,0,0,1,0,0,0,internet_archive
+2024-11-29,06:00,Mareeba Watch-house,Child,2,2,0,0,2,0,0,2,0,0,0,internet_archive
+2024-11-29,06:00,Maroochydore Watch-house,Adult,15,14,1,0,3,12,0,8,7,0,3,internet_archive
+2024-11-29,06:00,Maryborough Watch-house,Adult,3,2,1,0,0,3,0,1,2,0,3,internet_archive
+2024-11-29,06:00,Mossman Station,Adult,1,1,0,0,1,0,0,1,0,0,0,internet_archive
+2024-11-29,06:00,Mount Isa Watch-house,Adult,14,14,0,0,14,0,0,3,8,3,12,internet_archive
+2024-11-29,06:00,Mount Isa Watch-house,Child,2,2,0,0,2,0,0,1,1,0,5,internet_archive
+2024-11-29,06:00,Murgon Watch-house,Adult,1,0,1,0,1,0,0,1,0,0,0,internet_archive
+2024-11-29,06:00,Pine Rivers Watch-house,Adult,15,13,2,0,1,14,0,1,13,1,18,internet_archive
+2024-11-29,06:00,Redcliffe Watch-house,Adult,6,6,0,0,1,5,0,4,2,0,3,internet_archive
+2024-11-29,06:00,Richlands Watch-house,Adult,7,7,0,0,1,6,0,2,5,0,2,internet_archive
+2024-11-29,06:00,Rockhampton Watch-house,Adult,2,2,0,0,0,2,0,1,1,0,3,internet_archive
+2024-11-29,06:00,Rockhampton Watch-house,Child,1,1,0,0,0,1,0,0,1,0,1,internet_archive
+2024-11-29,06:00,Roma Watch-house,Adult,2,2,0,0,1,1,0,1,1,0,1,internet_archive
+2024-11-29,06:00,Roma Watch-house,Child,1,1,0,0,1,0,0,0,1,0,1,internet_archive
+2024-11-29,06:00,Saint George Watch-house,Adult,1,0,0,0,0,0,0,0,0,1,12,internet_archive
+2024-11-29,06:00,Southport Watch-house,Adult,25,19,6,0,0,25,0,14,10,1,7,internet_archive
+2024-11-29,06:00,Southport Watch-house,Child,1,0,1,0,1,0,0,1,0,0,0,internet_archive
+2024-11-29,06:00,Toowoomba Watch-house,Adult,15,11,4,0,1,14,0,6,7,2,10,internet_archive
+2024-11-29,06:00,Toowoomba Watch-house,Child,3,2,1,0,2,1,0,2,1,0,1,internet_archive
+2024-11-29,06:00,Townsville Watch-house,Adult,28,26,2,0,11,17,0,13,12,3,15,internet_archive
+2025-05-15,06:00,Queensland (all watch-houses),Adult,447,388,56,3,150,296,1,230,147,70,15,internet_archive
+2025-05-15,06:00,Queensland (all watch-houses),Child,19,18,1,0,15,4,0,19,0,0,2,internet_archive
+2025-05-15,06:00,Aurukun Station,Adult,4,2,2,0,4,0,0,4,0,0,0,internet_archive
+2025-05-15,06:00,Aurukun Station,Child,2,2,0,0,2,0,0,2,0,0,0,internet_archive
+2025-05-15,06:00,Brisbane Watch-house,Adult,68,60,7,1,19,49,0,28,35,5,15,internet_archive
+2025-05-15,06:00,Bundaberg Watch-house,Adult,7,6,1,0,0,7,0,6,1,0,3,internet_archive
+2025-05-15,06:00,Caboolture Watch-house,Adult,27,23,3,1,3,24,0,13,12,2,9,internet_archive
+2025-05-15,06:00,Cairns Watch-house,Adult,32,23,9,0,20,12,0,16,12,4,13,internet_archive
+2025-05-15,06:00,Cairns Watch-house,Child,10,10,0,0,10,0,0,10,0,0,2,internet_archive
+2025-05-15,06:00,Caloundra Watch-house,Adult,13,13,0,0,2,11,0,0,11,2,8,internet_archive
+2025-05-15,06:00,Charters Towers Station,Adult,1,1,0,0,0,1,0,1,0,0,2,internet_archive
+2025-05-15,06:00,Cleveland Watch-house,Adult,7,5,2,0,1,6,0,7,0,0,2,internet_archive
+2025-05-15,06:00,Dalby Watch-house,Adult,4,4,0,0,1,3,0,4,0,0,2,internet_archive
+2025-05-15,06:00,Doomadgee Watch-house,Adult,2,2,0,0,2,0,0,2,0,0,0,internet_archive
+2025-05-15,06:00,Gladstone Watch-house,Adult,4,3,1,0,1,3,0,1,3,0,5,internet_archive
+2025-05-15,06:00,Goondiwindi Station,Adult,1,1,0,0,1,0,0,1,0,0,0,internet_archive
+2025-05-15,06:00,Gympie Watch-house,Adult,3,3,0,0,0,3,0,3,0,0,1,internet_archive
+2025-05-15,06:00,Hervey Bay Watch-house,Adult,6,5,1,0,2,4,0,5,1,0,3,internet_archive
+2025-05-15,06:00,Innisfail Watch-house,Adult,1,1,0,0,1,0,0,1,0,0,0,internet_archive
+2025-05-15,06:00,Ipswich District Watch-house,Adult,29,24,5,0,9,20,0,14,13,2,8,internet_archive
+2025-05-15,06:00,Lockhart River Station,Adult,1,1,0,0,1,0,0,1,0,0,0,internet_archive
+2025-05-15,06:00,Logan District Watch-house,Adult,14,14,0,0,4,10,0,9,5,0,5,internet_archive
+2025-05-15,06:00,Mackay Watch-house,Adult,16,14,2,0,4,12,0,11,3,2,12,internet_archive
+2025-05-15,06:00,Mackay Watch-house,Child,2,2,0,0,2,0,0,2,0,0,1,internet_archive
+2025-05-15,06:00,Mareeba Watch-house,Adult,2,1,1,0,1,1,0,2,0,0,1,internet_archive
+2025-05-15,06:00,Mareeba Watch-house,Child,2,2,0,0,0,2,0,2,0,0,0,internet_archive
+2025-05-15,06:00,Maroochydore Watch-house,Adult,18,16,2,0,0,18,0,11,7,0,7,internet_archive
+2025-05-15,06:00,Maroochydore Watch-house,Child,1,1,0,0,0,1,0,1,0,0,0,internet_archive
+2025-05-15,06:00,Maryborough Watch-house,Adult,1,1,0,0,0,1,0,1,0,0,1,internet_archive
+2025-05-15,06:00,Mount Isa Watch-house,Adult,18,14,4,0,18,0,0,5,13,0,6,internet_archive
+2025-05-15,06:00,Mount Isa Watch-house,Child,1,0,1,0,1,0,0,1,0,0,0,internet_archive
+2025-05-15,06:00,Murgon Watch-house,Adult,1,1,0,0,1,0,0,1,0,0,1,internet_archive
+2025-05-15,06:00,Pine Rivers Watch-house,Adult,17,14,3,0,1,16,0,7,8,2,8,internet_archive
+2025-05-15,06:00,Redcliffe Watch-house,Adult,2,1,1,0,0,2,0,1,1,0,6,internet_archive
+2025-05-15,06:00,Richlands Watch-house,Adult,14,12,2,0,5,9,0,5,8,1,8,internet_archive
+2025-05-15,06:00,Rockhampton Watch-house,Adult,12,12,0,0,5,7,0,10,2,0,4,internet_archive
+2025-05-15,06:00,Roma Watch-house,Adult,2,1,0,1,1,0,1,2,0,0,0,internet_archive
+2025-05-15,06:00,Southport Watch-house,Adult,51,48,3,0,5,46,0,23,21,7,15,internet_archive
+2025-05-15,06:00,Toowoomba Watch-house,Adult,18,17,1,0,5,13,0,11,7,0,7,internet_archive
+2025-05-15,06:00,Toowoomba Watch-house,Child,1,1,0,0,0,1,0,1,0,0,0,internet_archive
+2025-05-15,06:00,Townsville Watch-house,Adult,48,43,5,0,33,15,0,21,20,7,12,internet_archive
+2025-05-15,06:00,Whitsunday Watch-house,Adult,3,2,1,0,0,3,0,3,0,0,1,internet_archive
+2025-09-18,18:00,Queensland (all watch-houses),Adult,351,271,80,0,95,256,0,237,69,45,15,internet_archive
+2025-09-18,18:00,Queensland (all watch-houses),Child,11,8,3,0,7,4,0,11,0,0,2,internet_archive
+2025-09-18,18:00,Aurukun Station,Adult,1,1,0,0,1,0,0,1,0,0,0,internet_archive
+2025-09-18,18:00,Bamaga Station,Child,1,1,0,0,1,0,0,1,0,0,1,internet_archive
+2025-09-18,18:00,Brisbane Watch-house,Adult,61,44,17,0,10,51,0,35,17,9,11,internet_archive
+2025-09-18,18:00,Brisbane Watch-house,Child,1,1,0,0,0,1,0,1,0,0,0,internet_archive
+2025-09-18,18:00,Bundaberg Watch-house,Adult,4,4,0,0,1,3,0,4,0,0,2,internet_archive
+2025-09-18,18:00,Caboolture Watch-house,Adult,12,11,1,0,2,10,0,6,3,3,12,internet_archive
+2025-09-18,18:00,Cairns Watch-house,Adult,26,20,6,0,14,12,0,23,2,1,9,internet_archive
+2025-09-18,18:00,Caloundra Watch-house,Adult,13,11,2,0,2,11,0,5,1,7,15,internet_archive
+2025-09-18,18:00,Cleveland Watch-house,Adult,5,3,2,0,0,5,0,2,3,0,7,internet_archive
+2025-09-18,18:00,Coen Station,Adult,1,0,1,0,1,0,0,1,0,0,0,internet_archive
+2025-09-18,18:00,Cooktown Station,Adult,1,1,0,0,1,0,0,1,0,0,0,internet_archive
+2025-09-18,18:00,Dalby Watch-house,Adult,2,2,0,0,0,2,0,1,1,0,3,internet_archive
+2025-09-18,18:00,Emerald Watch-house,Adult,1,1,0,0,0,1,0,1,0,0,0,internet_archive
+2025-09-18,18:00,Gladstone Watch-house,Adult,9,7,2,0,1,8,0,7,2,0,6,internet_archive
+2025-09-18,18:00,Gympie Watch-house,Adult,3,3,0,0,0,3,0,3,0,0,1,internet_archive
+2025-09-18,18:00,Hervey Bay Watch-house,Adult,6,5,1,0,2,4,0,5,1,0,6,internet_archive
+2025-09-18,18:00,Innisfail Watch-house,Adult,2,2,0,0,1,1,0,2,0,0,1,internet_archive
+2025-09-18,18:00,Ipswich District Watch-house,Adult,24,20,4,0,4,20,0,16,7,1,14,internet_archive
+2025-09-18,18:00,Kingaroy Watch-house,Adult,3,3,0,0,2,1,0,2,1,0,6,internet_archive
+2025-09-18,18:00,Logan District Watch-house,Adult,20,15,5,0,1,19,0,17,3,0,5,internet_archive
+2025-09-18,18:00,Mackay Watch-house,Adult,11,9,2,0,3,8,0,10,1,0,4,internet_archive
+2025-09-18,18:00,Mareeba Watch-house,Adult,1,1,0,0,1,0,0,1,0,0,0,internet_archive
+2025-09-18,18:00,Mareeba Watch-house,Child,1,1,0,0,1,0,0,1,0,0,2,internet_archive
+2025-09-18,18:00,Maroochydore Watch-house,Adult,16,12,4,0,1,15,0,11,4,1,8,internet_archive
+2025-09-18,18:00,Mount Isa Watch-house,Adult,5,4,1,0,4,1,0,3,1,1,8,internet_archive
+2025-09-18,18:00,Mount Isa Watch-house,Child,1,1,0,0,1,0,0,1,0,0,0,internet_archive
+2025-09-18,18:00,Murgon Watch-house,Adult,3,2,1,0,2,1,0,2,0,1,9,internet_archive
+2025-09-18,18:00,Normanton Watch-house,Child,1,1,0,0,1,0,0,1,0,0,0,internet_archive
+2025-09-18,18:00,Pine Rivers Watch-house,Adult,13,6,7,0,6,7,0,7,2,4,10,internet_archive
+2025-09-18,18:00,Redcliffe Watch-house,Adult,5,5,0,0,0,5,0,2,3,0,5,internet_archive
+2025-09-18,18:00,Redcliffe Watch-house,Child,1,0,1,0,0,1,0,1,0,0,0,internet_archive
+2025-09-18,18:00,Richlands Watch-house,Adult,14,11,3,0,5,9,0,7,5,2,13,internet_archive
+2025-09-18,18:00,Rockhampton Watch-house,Adult,9,7,2,0,4,5,0,9,0,0,2,internet_archive
+2025-09-18,18:00,Rockhampton Watch-house,Child,1,1,0,0,1,0,0,1,0,0,0,internet_archive
+2025-09-18,18:00,Roma Watch-house,Adult,3,3,0,0,1,2,0,3,0,0,1,internet_archive
+2025-09-18,18:00,Southport Watch-house,Adult,32,21,11,0,2,30,0,11,18,3,14,internet_archive
+2025-09-18,18:00,Toowoomba Watch-house,Adult,10,8,2,0,2,8,0,10,0,0,2,internet_archive
+2025-09-18,18:00,Toowoomba Watch-house,Child,1,0,1,0,0,1,0,1,0,0,0,internet_archive
+2025-09-18,18:00,Townsville Watch-house,Adult,29,23,6,0,19,10,0,24,5,0,7,internet_archive
+2025-09-18,18:00,Townsville Watch-house,Child,3,2,1,0,2,1,0,3,0,0,0,internet_archive
+2025-09-18,18:00,Warwick Watch-house,Adult,5,5,0,0,2,3,0,4,1,0,3,internet_archive
+2025-09-18,18:00,Wynnum Watch-house,Adult,1,1,0,0,0,1,0,1,0,0,0,internet_archive
+2026-12-03,18:00,Queensland (all watch-houses),Adult,588,446,142,0,207,379,2,289,193,106,17,qps_daily
+2026-12-03,18:00,Queensland (all watch-houses),Child,90,85,5,0,56,34,0,35,20,35,18,qps_daily
+2026-12-03,18:00,Aurukun Station,Adult,2,2,0,0,1,0,1,2,0,0,0,qps_daily
+2026-12-03,18:00,Ayr Station,Adult,6,6,0,0,5,1,0,0,5,1,8,qps_daily
+2026-12-03,18:00,Beenleigh Watch-house,Adult,18,10,8,0,3,15,0,14,3,1,9,qps_daily
+2026-12-03,18:00,Beenleigh Watch-house,Child,2,2,0,0,0,2,0,0,1,1,11,qps_daily
+2026-12-03,18:00,Brisbane Watch-house,Adult,85,56,29,0,16,69,0,33,34,18,17,qps_daily
+2026-12-03,18:00,Brisbane Watch-house,Child,19,18,1,0,8,11,0,6,6,7,17,qps_daily
+2026-12-03,18:00,Bundaberg Watch-house,Adult,13,9,4,0,3,10,0,6,6,1,10,qps_daily
+2026-12-03,18:00,Caboolture Watch-house,Adult,22,18,4,0,6,16,0,14,7,1,16,qps_daily
+2026-12-03,18:00,Caboolture Watch-house,Child,2,2,0,0,0,2,0,2,0,0,2,qps_daily
+2026-12-03,18:00,Cairns Watch-house,Adult,56,45,11,0,39,17,0,21,20,15,11,qps_daily
+2026-12-03,18:00,Cairns Watch-house,Child,6,6,0,0,6,0,0,2,0,4,11,qps_daily
+2026-12-03,18:00,Caloundra Watch-house,Adult,7,7,0,0,1,6,0,5,2,0,4,qps_daily
+2026-12-03,18:00,Caloundra Watch-house,Child,5,5,0,0,2,3,0,1,1,3,17,qps_daily
+2026-12-03,18:00,Cleveland Watch-house,Adult,5,3,2,0,0,5,0,3,2,0,6,qps_daily
+2026-12-03,18:00,Cooktown Station,Adult,2,2,0,0,2,0,0,2,0,0,0,qps_daily
+2026-12-03,18:00,Coolangatta Watch-house,Adult,7,7,0,0,0,7,0,3,4,0,7,qps_daily
+2026-12-03,18:00,Dalby Watch-house,Adult,4,0,4,0,3,1,0,1,3,0,7,qps_daily
+2026-12-03,18:00,Dalby Watch-house,Child,1,1,0,0,0,1,0,1,0,0,1,qps_daily
+2026-12-03,18:00,Doomadgee Watch-house,Adult,2,2,0,0,2,0,0,1,1,0,3,qps_daily
+2026-12-03,18:00,Gladstone Watch-house,Adult,8,4,4,0,1,7,0,3,5,0,6,qps_daily
+2026-12-03,18:00,Gladstone Watch-house,Child,6,6,0,0,4,2,0,0,2,4,18,qps_daily
+2026-12-03,18:00,Gympie Watch-house,Adult,10,7,3,0,3,7,0,4,3,3,15,qps_daily
+2026-12-03,18:00,Hervey Bay Watch-house,Adult,3,2,1,0,0,3,0,2,1,0,7,qps_daily
+2026-12-03,18:00,Innisfail Watch-house,Adult,13,13,0,0,10,3,0,7,4,2,8,qps_daily
+2026-12-03,18:00,Ipswich District Watch-house,Adult,42,28,14,0,6,36,0,27,9,6,17,qps_daily
+2026-12-03,18:00,Ipswich District Watch-house,Child,5,5,0,0,1,4,0,1,2,2,15,qps_daily
+2026-12-03,18:00,Kingaroy Watch-house,Adult,1,1,0,0,1,0,0,1,0,0,2,qps_daily
+2026-12-03,18:00,Kowanyama Station,Adult,1,1,0,0,1,0,0,1,0,0,0,qps_daily
+2026-12-03,18:00,Longreach Watch-house,Adult,1,1,0,0,0,1,0,0,1,0,3,qps_daily
+2026-12-03,18:00,Mackay Watch-house,Adult,22,19,3,0,8,14,0,9,12,1,8,qps_daily
+2026-12-03,18:00,Mareeba Watch-house,Adult,15,15,0,0,10,5,0,5,6,4,13,qps_daily
+2026-12-03,18:00,Mareeba Watch-house,Child,1,1,0,0,1,0,0,0,0,1,10,qps_daily
+2026-12-03,18:00,Maroochydore Watch-house,Adult,26,22,4,0,1,25,0,13,11,2,14,qps_daily
+2026-12-03,18:00,Maryborough Watch-house,Adult,4,4,0,0,1,3,0,4,0,0,2,qps_daily
+2026-12-03,18:00,Mossman Station,Adult,10,10,0,0,8,2,0,3,7,0,6,qps_daily
+2026-12-03,18:00,Mount Isa Watch-house,Adult,19,15,4,0,19,0,0,6,8,5,13,qps_daily
+2026-12-03,18:00,Mount Isa Watch-house,Child,4,4,0,0,4,0,0,3,1,0,3,qps_daily
+2026-12-03,18:00,Murgon Watch-house,Adult,1,1,0,0,1,0,0,1,0,0,2,qps_daily
+2026-12-03,18:00,Murgon Watch-house,Child,7,7,0,0,7,0,0,3,3,1,16,qps_daily
+2026-12-03,18:00,Pine Rivers Watch-house,Adult,10,6,4,0,1,9,0,4,3,3,8,qps_daily
+2026-12-03,18:00,Pine Rivers Watch-house,Child,2,2,0,0,0,2,0,0,2,0,5,qps_daily
+2026-12-03,18:00,Redcliffe Watch-house,Adult,2,2,0,0,0,2,0,2,0,0,0,qps_daily
+2026-12-03,18:00,Richlands Watch-house,Adult,20,12,8,0,6,13,1,10,9,1,15,qps_daily
+2026-12-03,18:00,Rockhampton Watch-house,Adult,19,15,4,0,9,10,0,11,7,1,8,qps_daily
+2026-12-03,18:00,Rockhampton Watch-house,Child,2,2,0,0,2,0,0,0,2,0,6,qps_daily
+2026-12-03,18:00,Roma Watch-house,Adult,3,3,0,0,1,2,0,3,0,0,1,qps_daily
+2026-12-03,18:00,Southport Watch-house,Adult,51,40,11,0,5,46,0,28,18,5,15,qps_daily
+2026-12-03,18:00,Southport Watch-house,Child,3,3,0,0,0,3,0,0,0,3,9,qps_daily
+2026-12-03,18:00,Thursday Island Station,Adult,1,1,0,0,0,1,0,0,1,0,3,qps_daily
+2026-12-03,18:00,Toowoomba Watch-house,Adult,20,18,2,0,5,15,0,16,3,1,9,qps_daily
+2026-12-03,18:00,Toowoomba Watch-house,Child,4,3,1,0,2,2,0,1,0,3,15,qps_daily
+2026-12-03,18:00,Townsville Watch-house,Adult,43,37,6,0,23,20,0,22,21,0,7,qps_daily
+2026-12-03,18:00,Townsville Watch-house,Child,18,15,3,0,16,2,0,12,3,3,14,qps_daily
+2026-12-03,18:00,Warwick Watch-house,Adult,9,2,7,0,3,6,0,2,1,6,15,qps_daily
+2026-12-03,18:00,Whitsunday Watch-house,Adult,5,0,5,0,3,2,0,0,4,1,12,qps_daily
+2026-12-03,18:00,Woorabinda Watch-house,Child,3,3,0,0,3,0,0,3,0,0,0,qps_daily

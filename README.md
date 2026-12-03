@@ -108,9 +108,17 @@ snapshot by hand: Actions > Refresh data and deploy > Run workflow, task `watchh
 `data/watchhouse.csv` has one row per watch-house, age group (Adult, Child) and snapshot, plus the
 Queensland rows (`Queensland (all watch-houses)`): snapshot_date, snapshot_time, watch_house, age_group,
 in_custody, male, female, sex_other, first_nations, non_indigenous, first_nations_status_other, days_0_2,
-days_3_7, days_over_7, longest_days. QPS lists only watch-houses holding someone. Its statewide split by days
+days_3_7, days_over_7, longest_days, source. QPS lists only watch-houses holding someone. Its statewide split by days
 in custody does not equal the sum of the watch-house rows (on 3 December 2026: 193 adults at 3 to 7 days
 statewide, 221 summed across watch-houses); QPS does not explain why, so both are kept as published.
+
+`source` is `qps_daily` for snapshots collected on the day, or `internet_archive` for three earlier copies of
+the PDF recovered from the Wayback Machine on 4 December 2026 (29 November 2024 06:00, 15 May 2025 06:00 and
+18 September 2025 18:00; the archive holds no other captures of this URL). Those three are kept in the CSV
+only: the tab shows `qps_daily` snapshots. To add one by hand:
+`python build_watchhouse.py --pdf FILE --source internet_archive`. Within a row, a breakdown may add to less
+than the total when QPS left someone out (the November 2024 copy has three such people); it may never add to
+more, and the watch-house rows must still add up to the Queensland rows.
 
 GitHub disables scheduled workflows in a public repository after 60 days with no repository activity. The
 daily snapshot commits count as activity, but if the PDF stops changing the schedule could lapse; re-enable it

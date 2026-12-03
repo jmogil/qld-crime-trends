@@ -746,7 +746,7 @@ footer{color:var(--muted);font-size:12px;padding:0 0 30px}
       <h2>Download the data</h2>
       <p class="sub" id="wh-dl-s"></p>
       <div class="dl"><a class="btn primary" id="wh-dl" href="data/watchhouse.csv" download="qld-watchhouse-snapshots.csv">Download all snapshots (CSV)</a><a href="https://open-crime-data.s3.ap-southeast-2.amazonaws.com/Crime%20Statistics/Persons%20Currently%20In%20Watchhouse%20Custody.pdf">Today&rsquo;s QPS PDF</a></div>
-      <p class="sub" style="margin-top:10px">One row per watch-house, age group and snapshot, plus the Queensland totals. Columns: snapshot_date, snapshot_time, watch_house, age_group, in_custody, male, female, sex_other, first_nations, non_indigenous, first_nations_status_other, days_0_2, days_3_7, days_over_7, longest_days. Contains data from the Queensland Police Service.</p>
+      <p class="sub" style="margin-top:10px">One row per watch-house, age group and snapshot, plus the Queensland totals. Columns: snapshot_date, snapshot_time, watch_house, age_group, in_custody, male, female, sex_other, first_nations, non_indigenous, first_nations_status_other, days_0_2, days_3_7, days_over_7, longest_days, source (qps_daily or internet_archive). Contains data from the Queensland Police Service.</p>
     </div>
   </section>
 
@@ -1695,6 +1695,7 @@ function renderAbout() {
     H('Watch-house custody (QPS)'),
     P('The Watch-house data tab records the ', link('Persons Currently In Watchhouse Custody', 'https://open-crime-data.s3.ap-southeast-2.amazonaws.com/Crime%20Statistics/Persons%20Currently%20In%20Watchhouse%20Custody.pdf'), ' report that the Queensland Police Service publishes as a PDF each day, generated at about 6 pm. QPS replaces the PDF every day and does not keep earlier copies, so this site downloads it each evening (with later retries in case a download is missed) and adds the figures to a file that grows a day at a time. Days that could not be collected stay as gaps.'),
     P('Each snapshot counts the people held in each watch-house at that moment, split into adults and children (under 18), by sex, by First Nations status and by how long they have been in custody, with the longest current stay. QPS lists only watch-houses holding someone. Before a snapshot is added, the watch-house rows are checked against the Queensland totals; they agree for custody, sex and First Nations status. The statewide split by days in custody differs from the sum of the watch-house rows, and QPS does not explain why, so both are kept as published.'),
+    P('The downloadable file also holds three earlier copies of the report recovered from the Internet Archive\u2019s ', link('Wayback Machine', 'https://web.archive.org'), ': 29 November 2024 and 15 May 2025 (both 6 am snapshots) and 18 September 2025 (6 pm). They are marked internet_archive in the source column and are not shown on the tab, because they are too far apart to form a daily series. In the November 2024 copy a few people had no sex or First Nations status recorded, so those columns add to slightly less than the total; they are kept as published.'),
     H('Data attribution'),
     P('The source data are used under Creative Commons Attribution licences. Their publishers have not reviewed or endorsed this site, and nothing here should be read as their view.'),
     el('ul', null,
@@ -2214,13 +2215,16 @@ function splitCSV(line) { const out = []; let cur = '', q = false; for (let i = 
 function getWatch() {
   if (!WATCH) WATCH = fetch(DATA + 'watchhouse.csv', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('Could not load watchhouse.csv (' + r.status + ')'); return r.text(); }).then(txt => {
     const lines = txt.trim().split(/\r?\n/), head = splitCSV(lines[0]), ix = Object.fromEntries(head.map((h, i) => [h, i]));
-    let recs = lines.slice(1).filter(l => l.trim()).map(l => { const c = splitCSV(l), o = {date: c[ix.snapshot_date], time: c[ix.snapshot_time], wh: c[ix.watch_house], g: c[ix.age_group]}; for (const k of WH_NUM) o[k] = +c[ix[k]]; return o; });
+    let recs = lines.slice(1).filter(l => l.trim()).map(l => { const c = splitCSV(l), o = {date: c[ix.snapshot_date], time: c[ix.snapshot_time], wh: c[ix.watch_house], g: c[ix.age_group], src: ix.source == null ? 'qps_daily' : c[ix.source]}; for (const k of WH_NUM) o[k] = +c[ix[k]]; return o; });
+    /* earlier snapshots recovered from the Internet Archive stay in the CSV only */
+    const arch = [...new Set(recs.filter(r => r.src !== 'qps_daily').map(r => r.date))].sort();
+    recs = recs.filter(r => r.src === 'qps_daily');
     const lastTime = {}; recs.forEach(r => { if (!lastTime[r.date] || r.time > lastTime[r.date]) lastTime[r.date] = r.time; });
     recs = recs.filter(r => r.time === lastTime[r.date]);  /* one snapshot per day: the latest */
     const dates = Object.keys(lastTime).sort(), days = [];
     for (let d = new Date(dates[0] + 'T00:00:00Z'), end = new Date(dates[dates.length - 1] + 'T00:00:00Z'); d <= end; d = new Date(d.getTime() + 864e5)) days.push(d.toISOString().slice(0, 10));
     const by = {}; recs.forEach(r => { (by[r.date] = by[r.date] || []).push(r); });
-    return {days, by, time: lastTime, houses: [...new Set(recs.filter(r => r.wh !== WH_STATE).map(r => r.wh))].sort()};
+    return {days, by, time: lastTime, arch, houses: [...new Set(recs.filter(r => r.wh !== WH_STATE).map(r => r.wh))].sort()};
   });
   return WATCH;
 }
@@ -2304,7 +2308,8 @@ async function renderWatch() {
   legend($('#wh-one-leg'), one);
   if (one.length) annualChart($('#wh-one'), {years: idx, labels, tickLabels: ticks, tickEvery: 7, series: one, fmt: fInt, int: true, height: 240, aria: `Line chart of people held in ${whSel} each day`});
   else { $('#wh-one').textContent = ''; $('#wh-one').append(el('p', {class: 'sub', text: 'Nobody was held here at any recorded snapshot.'})); }
-  $('#wh-dl-s').textContent = `Every snapshot recorded so far: ${fInt(nSnap)} day${nSnap === 1 ? '' : 's'}, ${whDay(first, {day: 'numeric', month: 'long', year: 'numeric'})} to ${whDay(last, {day: 'numeric', month: 'long', year: 'numeric'})}. A new snapshot is added each evening.`;
+  $('#wh-dl-s').textContent = `Every snapshot recorded so far: ${fInt(nSnap)} day${nSnap === 1 ? '' : 's'}, ${whDay(first, {day: 'numeric', month: 'long', year: 'numeric'})} to ${whDay(last, {day: 'numeric', month: 'long', year: 'numeric'})}. A new snapshot is added each evening.`
+    + (W.arch.length ? ` The file also holds ${W.arch.length} earlier snapshot${W.arch.length === 1 ? '' : 's'} recovered from the Internet Archive (${W.arch.map(d => whDay(d, {day: 'numeric', month: 'long', year: 'numeric'})).join(', ')}), marked internet_archive in the source column and not shown on this tab.` : '');
 }
 
 /* ---------- tab introductions ---------- */
