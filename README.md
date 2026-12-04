@@ -1,4 +1,4 @@
-# Queensland crime trends <img src="assets/readme-hex.svg" align="right" width="150" alt="Queensland crime trends hex logo" />
+<img src="assets/readme-banner.svg" width="100%" alt="Queensland crime trends: offences, offenders, victims and custody, built from public QPS, ABS and AIHW data" />
 
 An interactive dashboard of reported offences, offenders and victims in Queensland, per 100,000
 population, by crime type and location, with area disadvantage (ABS SEIFA) and people in custody alongside. Built from publicly available
