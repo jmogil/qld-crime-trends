@@ -6,9 +6,7 @@
 #   replaces one PDF twice a day, with snapshots taken at 6 am and 6 pm Brisbane time; each PDF stays
 #   up for about 12 hours, so three runs fall inside each window in case GitHub delays or drops one.
 #   A snapshot already recorded is skipped, and the site is only republished when something new was
-#   committed. Every PDF is also kept, privately: it is uploaded to the release watch-house-pdfs-<year>
-#   in the private repository PDF_REPO, using the Actions secret WH_PDF_TOKEN (a fine-grained token
-#   with Contents read and write on that repository only). Without the secret the PDF is not kept.
+#   committed. Every PDF is also kept as a file in the GitHub release watch-house-pdfs-<year>.
 name: Refresh data and deploy
 
 on:
@@ -73,33 +71,26 @@ jobs:
           set -e
           if [ "$code" -eq 1 ]; then exit 1; fi
 
-      - name: Keep the watch-house PDF (private repository)
+      - name: Keep the watch-house PDF (release watch-house-pdfs-<year>)
         id: pdf
         if: ${{ !cancelled() }}
         continue-on-error: true
         env:
-          GH_TOKEN: ${{ secrets.WH_PDF_TOKEN }}
-          PDF_REPO: jmogil/qld-watchhouse-pdfs
+          GH_TOKEN: ${{ github.token }}
         run: |
           shopt -s nullglob
-          files=(wh_pdf/*.pdf)
-          [ ${#files[@]} -eq 0 ] && exit 0
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::warning::The secret WH_PDF_TOKEN is not set, so the watch-house PDF was not kept (see README)."
-            exit 0
-          fi
-          for f in "${files[@]}"; do
+          for f in wh_pdf/*.pdf; do
             name=$(basename "$f")
             case "$name" in unparsed_*) year=$(TZ=Australia/Brisbane date +%Y) ;; *) year=${name:0:4} ;; esac
             tag="watch-house-pdfs-$year"
-            if ! gh release view "$tag" -R "$PDF_REPO" > /dev/null 2>&1; then
-              gh release create "$tag" -R "$PDF_REPO" --title "Watch-house PDFs $year" --notes-file .github/watch-house-pdfs.md --latest=false
+            if ! gh release view "$tag" > /dev/null 2>&1; then
+              gh release create "$tag" --title "Watch-house PDFs $year" --notes-file .github/watch-house-pdfs.md --latest=false
             fi
-            if gh release view "$tag" -R "$PDF_REPO" --json assets --jq '.assets[].name' | grep -qxF "$name"; then
-              echo "$name is already kept."
+            if gh release view "$tag" --json assets --jq '.assets[].name' | grep -qxF "$name"; then
+              echo "$name is already in $tag."
             else
-              gh release upload "$tag" "$f" -R "$PDF_REPO"
-              echo "Kept $name in the private repository."
+              gh release upload "$tag" "$f"
+              echo "Stored $name in $tag."
             fi
           done
 
@@ -129,7 +120,7 @@ jobs:
         if: steps.wh.outcome == 'failure' || steps.pdf.outcome == 'failure'
         run: |
           [ "${{ steps.wh.outcome }}" = "failure" ] && echo "::error::The watch-house PDF could not be downloaded, read or checked. See the 'Record the watch-house snapshot' step."
-          [ "${{ steps.pdf.outcome }}" = "failure" ] && echo "::error::The watch-house PDF could not be stored in the private repository (check that the WH_PDF_TOKEN token has not expired). See the 'Keep the watch-house PDF' step."
+          [ "${{ steps.pdf.outcome }}" = "failure" ] && echo "::error::The watch-house PDF could not be stored in its release. See the 'Keep the watch-house PDF' step."
           exit 1
 
   deploy:
