@@ -7,8 +7,8 @@ Queensland Police Service (QPS), Australian Bureau of Statistics (ABS) and Austr
 Views: Trends (offence rate; adult and juvenile offender and victim rates, by sex), Biggest changes, Map
 (rates or SEIFA disadvantage), Funnel plot (areas against the Queensland rate), Offence mix, Disadvantage
 (rates against SEIFA), Victims (QPS monthly by place; ABS annual detail), Custody (adults in prison and young people in detention,
-by sex and Indigenous status), Watch-house data (daily QPS watch-house custody snapshots, collected
-automatically), and About the data (sources and method).
+by sex and Indigenous status), Watch-house data (QPS watch-house custody snapshots at 6 am and 6 pm,
+collected automatically), and About the data (sources and method).
 
 ## How this repository works
 
@@ -88,21 +88,32 @@ When AIHW publishes a new Youth detention population in Australia report, replac
 
 Check the dates in the About text (the Custody section names the releases used) and commit.
 
-## The Watch-house data tab (daily, automatic)
+## The Watch-house data tab (twice daily, automatic)
 
 QPS publishes a PDF, Persons Currently In Watchhouse Custody
 (https://open-crime-data.s3.ap-southeast-2.amazonaws.com/Crime%20Statistics/Persons%20Currently%20In%20Watchhouse%20Custody.pdf),
-generated at about 6 pm Brisbane time and replaced every day. `build_watchhouse.py` downloads it, reads the
+that QPS replaces twice a day, with snapshots taken at 6 am and 6 pm Brisbane time (QPS's answer to Question
+on Notice 619 of 2025 describes the report as a snapshot in time at 6am and 6pm daily). `build_watchhouse.py`
+downloads it, reads the
 tables with `pdftotext -layout` (poppler-utils), checks that the watch-house rows add up to the Queensland rows
 for custody, sex and First Nations status, and appends the snapshot to `data/watchhouse.csv`. The PDF's
 extracted text is kept in `archive/watchhouse/YEAR/` (not published to the site) so a snapshot can be
-re-checked. A snapshot already in the CSV is skipped (exit code 3); a download, parsing or checking failure
+re-checked. With `--save-pdf DIR` (as the workflow runs it) the PDF itself is copied into `DIR`, named by its
+snapshot (`2026-12-07_0600.pdf`; an unreadable PDF becomes `unparsed_<sha256 prefix>.pdf`), and the workflow
+uploads it to the GitHub release `watch-house-pdfs-<year>` unless that file is already there. Release files
+sit outside the git history, so the repository stays small (GitHub allows up to 1,000 files per release; two
+snapshots a day is about 730 a year). A snapshot already in the CSV is skipped (exit code 3); a download, parsing or checking failure
 exits with code 1 and fails the workflow run (shown in red in the Actions tab; your GitHub notification
 settings decide whether failed runs are emailed).
 
-The workflow runs it at 8:07 pm Brisbane time, with retries at 12:07 am, 6:07 am, 12:07 pm and 5:37 pm in
-case GitHub delays or drops a scheduled run. Every run before the next 6 pm sees the same PDF, so any one
-success records the day. The site is republished only when a new snapshot was committed. To record a
+The workflow runs at 8:07 pm, 12:07 am and 3:37 am Brisbane time for the 6 pm snapshot, and at 6:07 am,
+12:07 pm and 5:37 pm for the 6 am snapshot. GitHub often starts scheduled runs an hour or more late, and
+sometimes drops them, so each PDF (up for about 12 hours) gets three chances; any one success records it.
+The site is republished only when a new snapshot was committed.
+
+The tab shows one count per day: the 6 pm snapshot, or the 6 am one when that day has no 6 pm snapshot (as
+on the current day until the evening report appears, or if the evening collection failed). The headline
+changes compare like with like (6 am with 6 am, 6 pm with 6 pm). The CSV keeps every snapshot. To record a
 snapshot by hand: Actions > Refresh data and deploy > Run workflow, task `watchhouse`.
 
 `data/watchhouse.csv` has one row per watch-house, age group (Adult, Child) and snapshot, plus the
@@ -121,7 +132,7 @@ than the total when QPS left someone out (the November 2024 copy has three such 
 more, and the watch-house rows must still add up to the Queensland rows.
 
 GitHub disables scheduled workflows in a public repository after 60 days with no repository activity. The
-daily snapshot commits count as activity, but if the PDF stops changing the schedule could lapse; re-enable it
+snapshot commits count as activity, but if the PDF stops changing the schedule could lapse; re-enable it
 from the Actions tab.
 
 ## Running it yourself

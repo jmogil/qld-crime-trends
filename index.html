@@ -710,7 +710,7 @@ footer{color:var(--muted);font-size:12px;padding:0 0 30px}
   </section>
 
   <section id="v-watchhouse" class="view" hidden>
-    <p class="caution-line"><b>A snapshot of who is in custody at about 6 pm each day.</b> These are people held in police watch-houses at that moment, not everyone held during the day. Days when the snapshot could not be collected are left as gaps. <a href="#about">Read more in About the data</a></p>
+    <p class="caution-line"><b>Snapshots of who is in custody, taken by QPS at 6 am and 6 pm each day.</b> Each day shows the 6 pm count, or the 6 am count when there is no 6 pm one (as on the current day until the evening report appears). These are people held in police watch-houses at that moment, not everyone held during the day. All snapshots are in the download. Days when the snapshot could not be collected are left as gaps. <a href="#about">Read more in About the data</a></p>
     <div class="card" id="wh-state">
       <div class="card-head">
         <div><h2 id="wh-h">People in watch-house custody, Queensland</h2><p class="sub" id="wh-s"></p></div>
@@ -1694,7 +1694,7 @@ function renderAbout() {
       li(B('Non-urgent: '), 'contact Policelink on 131 444 (24 hours, 7 days) or report online.'),
       li(B('Anonymous: '), 'contact Crime Stoppers on 1800 333 000.')),
     H('Watch-house custody (QPS)'),
-    P('The Watch-house data tab records the ', link('Persons Currently In Watchhouse Custody', 'https://open-crime-data.s3.ap-southeast-2.amazonaws.com/Crime%20Statistics/Persons%20Currently%20In%20Watchhouse%20Custody.pdf'), ' report that the Queensland Police Service publishes as a PDF each day, generated at about 6 pm. QPS replaces the PDF every day and does not keep earlier copies, so this site downloads it each evening (with later retries in case a download is missed) and adds the figures to a file that grows a day at a time. Days that could not be collected stay as gaps.'),
+    P('The Watch-house data tab records the ', link('Persons Currently In Watchhouse Custody', 'https://open-crime-data.s3.ap-southeast-2.amazonaws.com/Crime%20Statistics/Persons%20Currently%20In%20Watchhouse%20Custody.pdf'), ' report that the Queensland Police Service publishes on its ', link('Watch-house data', 'https://www.police.qld.gov.au/qps-corporate-documents/reports-and-publications/watch-house-data'), ' page. QPS replaces a single PDF twice a day, with snapshots taken at 6 am and 6 pm, and does not keep earlier copies, so this site downloads it several times a day and adds each new snapshot to a file that keeps them all. The tab shows one count per day: the 6 pm snapshot, or the 6 am one when there is no 6 pm snapshot for that day. Each PDF is also kept unchanged in the ', link('repository\u2019s releases', 'https://github.com/jmogil/qld-crime-trends/releases'), '. Days with no snapshot stay as gaps.'),
     P('Each snapshot counts the people held in each watch-house at that moment, split into adults and children (under 18), by sex, by First Nations status and by how long they have been in custody, with the longest current stay. QPS lists only watch-houses holding someone. Before a snapshot is added, the watch-house rows are checked against the Queensland totals; they agree for custody, sex and First Nations status. The statewide split by days in custody differs from the sum of the watch-house rows, and QPS does not explain why, so both are kept as published.'),
     P('The downloadable file also holds three earlier copies of the report recovered from the Internet Archive\u2019s ', link('Wayback Machine', 'https://web.archive.org'), ': 29 November 2024 and 15 May 2025 (both 6 am snapshots) and 18 September 2025 (6 pm). They are marked internet_archive in the source column and are not shown on the tab, because they are too far apart to form a daily series. In the November 2024 copy a few people had no sex or First Nations status recorded, so those columns add to slightly less than the total; they are kept as published.'),
     H('Data attribution'),
@@ -2220,20 +2220,24 @@ function getWatch() {
     /* earlier snapshots recovered from the Internet Archive stay in the CSV only */
     const arch = [...new Set(recs.filter(r => r.src !== 'qps_daily').map(r => r.date))].sort();
     recs = recs.filter(r => r.src === 'qps_daily');
-    const lastTime = {}; recs.forEach(r => { if (!lastTime[r.date] || r.time > lastTime[r.date]) lastTime[r.date] = r.time; });
-    recs = recs.filter(r => r.time === lastTime[r.date]);  /* one snapshot per day: the latest */
+    const snap = {}; recs.forEach(r => { const t = (snap[r.date] = snap[r.date] || {}); (t[r.time] = t[r.time] || []).push(r); });
+    const nAll = Object.values(snap).reduce((n, t) => n + Object.keys(t).length, 0);
+    /* one snapshot per day: the 6 pm one where QPS has published it, otherwise the 6 am one (QPS publishes no others) */
+    const lastTime = {}; Object.entries(snap).forEach(([d, t]) => { lastTime[d] = Object.keys(t).sort().pop(); });
+    recs = recs.filter(r => r.time === lastTime[r.date]);
     const dates = Object.keys(lastTime).sort(), days = [];
     for (let d = new Date(dates[0] + 'T00:00:00Z'), end = new Date(dates[dates.length - 1] + 'T00:00:00Z'); d <= end; d = new Date(d.getTime() + 864e5)) days.push(d.toISOString().slice(0, 10));
     const by = {}; recs.forEach(r => { (by[r.date] = by[r.date] || []).push(r); });
-    return {days, by, time: lastTime, arch, houses: [...new Set(recs.filter(r => r.wh !== WH_STATE).map(r => r.wh))].sort()};
+    return {days, by, snap, nAll, time: lastTime, arch, houses: [...new Set(recs.filter(r => r.wh !== WH_STATE).map(r => r.wh))].sort()};
   });
   return WATCH;
 }
 const whTime = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (!m) return t || ''; const h = +m[1]; return `${h % 12 || 12}${m[2] === '00' ? '' : ':' + m[2]} ${h < 12 ? 'am' : 'pm'}`; };
 const whDay = (d, o) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-AU', Object.assign({timeZone: 'UTC'}, o || {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'}));
 /* value of one column for a watch-house (or the state) and age group on a day; null if no snapshot that day, 0 if the watch-house was not listed */
-function whVal(W, d, wh, g, k) {
-  const rows = W.by[d]; if (!rows) return null;
+function whVal(W, d, wh, g, k) { return whSum(W.by[d], wh, g, k); }
+function whSum(rows, wh, g, k) {
+  if (!rows) return null;
   let v = 0, hit = false;
   for (const r of rows) if (r.wh === wh && (g === 'all' || r.g === g)) { v = k === 'longest_days' ? Math.max(v, r[k]) : v + r[k]; hit = true; }
   return hit || wh !== WH_STATE ? v : (g === 'all' ? null : 0);
@@ -2244,9 +2248,11 @@ async function renderWatch() {
   const by = radio('wh-by'), gSel = by === 'age' ? 'all' : radio('wh-g');
   $$('input[name="wh-g"]').forEach(i => { i.disabled = by === 'age'; });
   const gName = {all: '', Adult: 'adults', Child: 'children'}[gSel];
-  const prevIdx = (() => { for (let i = L - 1; i >= 0; i--) if (W.by[D[i]]) return i; return -1; })();
-  const weekIdx = L >= 7 && W.by[D[L - 7]] ? L - 7 : -1, cmp = weekIdx >= 0 ? weekIdx : prevIdx;
-  const cmpLab = weekIdx >= 0 ? 'on a week earlier' : 'on the previous snapshot';
+  /* headline changes compare like with like: the same time of day a week earlier, else the latest earlier day with that time */
+  const lt = W.time[last], hasLt = d => !!(W.snap[d] && W.snap[d][lt]);
+  const cmpDay = L >= 7 && hasLt(D[L - 7]) ? D[L - 7] : (() => { for (let i = L - 1; i >= 0; i--) if (hasLt(D[i])) return D[i]; return null; })();
+  const cmpLab = !cmpDay ? '' : cmpDay === D[L - 7] ? `on ${whTime(lt)} a week earlier` : `on ${whTime(lt)} ${whDay(cmpDay, {weekday: 'short', day: 'numeric', month: 'short'})}`;
+  const atc = (g, k) => cmpDay ? whSum(W.snap[cmpDay][lt], WH_STATE, g, k) : null;
   const sv1 = (g, k) => idx.map(i => whVal(W, D[i], WH_STATE, g, k));
   const chg = (a, b) => (a != null && b > 0) ? (a / b - 1) * 100 : null;
   /* ---- statewide trend ---- */
@@ -2257,21 +2263,22 @@ async function renderWatch() {
   const series = defs.map(([g, k, name, color]) => ({name, color, vals: sv1(g, k)})).filter(s => s.vals.some(v => v > 0) || !/Other/.test(s.name));
   const first = D[0];
   $('#wh-h').textContent = `People in watch-house custody, Queensland${gName ? ', ' + gName : ''}`;
-  $('#wh-s').textContent = `Number held at the daily snapshot (about 6 pm), ${whDay(first, {day: 'numeric', month: 'long', year: 'numeric'})} to ${whDay(last, {day: 'numeric', month: 'long', year: 'numeric'})}.`;
+  $('#wh-s').textContent = `Number held at each day’s 6 pm snapshot (6 am where there is no 6 pm one), ${whDay(first, {day: 'numeric', month: 'long', year: 'numeric'})} to ${whDay(last, {day: 'numeric', month: 'long', year: 'numeric'})}.`;
   const A = whVal(W, last, WH_STATE, 'Adult', 'in_custody') || 0, C = whVal(W, last, WH_STATE, 'Child', 'in_custody') || 0;
   const tileEl = (k, v, unit, d, n) => { const t = el('div', {class: 'tile'}, el('div', {class: 'k', text: k})); const vv = el('div', {class: 'v', text: v}); if (unit) vv.append(' ', el('small', {text: unit})); t.append(vv); if (d != null && isFinite(d)) t.append(el('div', {class: 'd'}, el('span', {class: d > 0 ? 'arrow-up' : d < 0 ? 'arrow-down' : '', text: d > 0 ? '▲ ' : d < 0 ? '▼ ' : ''}), el('b', {text: fPct(d)}), ' ' + cmpLab)); if (n) t.append(el('div', {class: 'n', text: n})); return t; };
   const at = (g, k, i) => i >= 0 ? whVal(W, D[i], WH_STATE, g, k) : null;
   const over = (at('Adult', 'days_over_7', L) || 0) + (at('Child', 'days_over_7', L) || 0);
   const tiles = $('#wh-tiles'); tiles.textContent = '';
-  tiles.append(tileEl(`In custody, ${whDay(last)} ${whTime(W.time[last])}`, fInt(A + C), 'people', chg(A + C, cmp >= 0 ? at('all', 'in_custody', cmp) : null), `${fInt(A)} adults · ${fInt(C)} children`),
-    tileEl('Children in custody', fInt(C), '', chg(C, cmp >= 0 ? at('Child', 'in_custody', cmp) : null), `${fInt(at('Child', 'days_over_7', L) || 0)} held more than 7 days`),
-    tileEl('Held more than 7 days', fInt(over), 'people', chg(over, cmp >= 0 ? (at('Adult', 'days_over_7', cmp) || 0) + (at('Child', 'days_over_7', cmp) || 0) : null), `Longest current stay: ${at('Adult', 'longest_days', L) || 0} days (adult), ${at('Child', 'longest_days', L) || 0} days (child)`));
+  tiles.append(tileEl(`In custody, ${whDay(last)} ${whTime(W.time[last])}`, fInt(A + C), 'people', chg(A + C, atc('all', 'in_custody')), `${fInt(A)} adults · ${fInt(C)} children`),
+    tileEl('Children in custody', fInt(C), '', chg(C, atc('Child', 'in_custody')), `${fInt(at('Child', 'days_over_7', L) || 0)} held more than 7 days`),
+    tileEl('Held more than 7 days', fInt(over), 'people', chg(over, cmpDay ? (atc('Adult', 'days_over_7') || 0) + (atc('Child', 'days_over_7') || 0) : null), `Longest current stay: ${at('Adult', 'longest_days', L) || 0} days (adult), ${at('Child', 'longest_days', L) || 0} days (child)`));
   legend($('#wh-leg'), series);
   annualChart($('#wh-chart'), {years: idx, labels, tickLabels: ticks, tickEvery: 7, series, fmt: fInt, int: true, aria: 'Line chart of people in watch-house custody in Queensland each day'});
   const nt = $('#wh-notes'); nt.textContent = '';
   const notes = [];
   const nSnap = D.filter(d => W.by[d]).length;
-  if (nSnap < 2) notes.push(`Recording began with the snapshot of ${whDay(first, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}. A new point is added each evening.`);
+  if (nSnap < 2) notes.push(`Recording began with the snapshot of ${whDay(first, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}.`);
+  if (lt < '12:00') notes.push(`The latest point is the ${whTime(lt)} count for ${whDay(last, {weekday: 'long', day: 'numeric', month: 'long'})}; it is replaced by the 6 pm count once QPS publishes it.`);
   if (nSnap < D.length) notes.push(`${D.length - nSnap} day${D.length - nSnap === 1 ? '' : 's'} without a snapshot ${D.length - nSnap === 1 ? 'is' : 'are'} left as ${D.length - nSnap === 1 ? 'a gap' : 'gaps'}.`);
   if (by === 'days') notes.push('Days in custody as QPS publishes them for the whole state. The statewide split differs from the sum of the watch-house rows (see Time in custody).');
   notes.forEach(t => nt.append(el('li', {text: t})));
@@ -2305,11 +2312,11 @@ async function renderWatch() {
   const tab = $('#wh-tab'), keep = tab.scrollTop; tab.textContent = ''; tab.append(el('table', null, el('thead', null, thead), tb)); tab.scrollTop = keep;
   const one = [['Adult', 'Adults', 'var(--s1)'], ['Child', 'Children', 'var(--s2)']].map(([g, name, color]) => ({name, color, vals: idx.map(i => whVal(W, D[i], whSel, g, 'in_custody'))})).filter(s => s.vals.some(v => v > 0));
   $('#wh-one-h').textContent = whSel;
-  $('#wh-one-s').textContent = 'People held at the daily snapshot.';
+  $('#wh-one-s').textContent = 'People held at each day’s 6 pm snapshot (6 am where there is no 6 pm one).';
   legend($('#wh-one-leg'), one);
   if (one.length) annualChart($('#wh-one'), {years: idx, labels, tickLabels: ticks, tickEvery: 7, series: one, fmt: fInt, int: true, height: 240, aria: `Line chart of people held in ${whSel} each day`});
   else { $('#wh-one').textContent = ''; $('#wh-one').append(el('p', {class: 'sub', text: 'Nobody was held here at any recorded snapshot.'})); }
-  $('#wh-dl-s').textContent = `Every snapshot recorded so far: ${fInt(nSnap)} day${nSnap === 1 ? '' : 's'}, ${whDay(first, {day: 'numeric', month: 'long', year: 'numeric'})} to ${whDay(last, {day: 'numeric', month: 'long', year: 'numeric'})}. A new snapshot is added each evening.`
+  $('#wh-dl-s').textContent = `Every snapshot recorded so far, 6 am and 6 pm: ${fInt(W.nAll)} snapshot${W.nAll === 1 ? '' : 's'} over ${fInt(nSnap)} day${nSnap === 1 ? '' : 's'}, ${whDay(first, {day: 'numeric', month: 'long', year: 'numeric'})} to ${whDay(last, {day: 'numeric', month: 'long', year: 'numeric'})}. New snapshots are added after each 6 am and 6 pm report.`
     + (W.arch.length ? ` The file also holds ${W.arch.length} earlier snapshot${W.arch.length === 1 ? '' : 's'} recovered from the Internet Archive (${W.arch.map(d => whDay(d, {day: 'numeric', month: 'long', year: 'numeric'})).join(', ')}), marked internet_archive in the source column and not shown on this tab.` : '');
 }
 
@@ -2323,7 +2330,7 @@ const INTRO = {
   seifa: 'Whether crime rates are higher in more disadvantaged areas. Each area’s rate is compared with its ABS score for social and economic disadvantage, which is based on the 2021 Census. This shows a pattern across areas, not cause and effect. The scores describe areas, not the individual people who offend or are victimised.',
   victims: 'People recorded by police as victims of crime. Victim numbers from the Queensland Police Service are updated monthly by place and type of crime. Yearly detail from the ABS covers victims’ age and sex, their relationship to the offender, family and domestic violence, and how long sexual assaults take to be reported. One person can be counted more than once.',
   custody: 'How many adults are in prison and young people are in youth detention in Queensland, and how this has changed. Results are shown by sex and by Aboriginal and Torres Strait Islander status, along with the share held on remand (in custody but not yet sentenced).',
-  watchhouse: 'How many people Queensland police are holding in watch-houses (police cells) each evening, from the snapshot QPS publishes at about 6 pm every day. It shows adults and children, how long they have been held, who they are, and each watch-house. The figures build up one day at a time from the first snapshot this site recorded, and every recorded snapshot can be downloaded as a CSV file.',
+  watchhouse: 'How many people Queensland police are holding in watch-houses (police cells), from the snapshots QPS publishes at 6 am and 6 pm every day. It shows adults and children, how long they have been held, who they are, and each watch-house. The figures build up from the first snapshot this site recorded, and every recorded snapshot can be downloaded as a CSV file.',
   about: 'Where the figures come from, what they count and how the rates are worked out, along with cautions for reading them.'
 };
 function buildIntros() {

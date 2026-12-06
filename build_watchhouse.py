@@ -1,18 +1,21 @@
-"""Record the daily QPS 'Persons Currently In Watchhouse Custody' snapshot.
+"""Record the QPS 'Persons Currently In Watchhouse Custody' snapshots.
 
-QPS overwrites one PDF each day (generated about 6 pm Brisbane time). This script downloads it,
-reads its tables, checks that the watch-house rows add up to the Queensland rows, and appends the
+QPS publishes the report as one PDF that it replaces twice a day, with snapshots taken at 6 am and
+6 pm Brisbane time. This script downloads it, reads its tables, checks that the watch-house rows add up to the Queensland rows, and appends the
 snapshot to data/watchhouse.csv unless that snapshot is already recorded. The PDF's extracted
-text is kept in archive/watchhouse/ so the figures can be re-checked later.
+text is kept in archive/watchhouse/ so the figures can be re-checked later. With --save-pdf DIR the
+PDF itself is also copied into DIR, named by its snapshot (2026-12-07_0600.pdf), whether or not the
+snapshot is new; a PDF that cannot be read is kept as unparsed_<sha256 prefix>.pdf. The workflow
+stores these as GitHub release files (one release per year).
 
 The source column says where a snapshot came from: qps_daily (collected on the day by this script) or
 internet_archive (an earlier copy of the PDF recovered from the Wayback Machine; kept in the CSV, not
 shown on the tab).
 
-Usage: python build_watchhouse.py [--pdf FILE] [--source qps_daily|internet_archive] [--csv data/watchhouse.csv] [--archive archive/watchhouse]
+Usage: python build_watchhouse.py [--pdf FILE] [--source qps_daily|internet_archive] [--csv data/watchhouse.csv] [--archive archive/watchhouse] [--save-pdf DIR]
 Exit codes: 0 = new snapshot added, 3 = snapshot already recorded, 1 = download, parse or check failed.
 """
-import argparse, csv, datetime as dt, os, re, subprocess, sys, tempfile, urllib.request
+import argparse, csv, datetime as dt, hashlib, os, re, shutil, subprocess, sys, tempfile, urllib.request
 
 URL = 'https://open-crime-data.s3.ap-southeast-2.amazonaws.com/Crime%20Statistics/Persons%20Currently%20In%20Watchhouse%20Custody.pdf'
 STATE = 'Queensland (all watch-houses)'
@@ -79,13 +82,27 @@ def main():
     ap.add_argument('--source', default='qps_daily', choices=['qps_daily', 'internet_archive'])
     ap.add_argument('--csv', default='data/watchhouse.csv')
     ap.add_argument('--archive', default='archive/watchhouse')
+    ap.add_argument('--save-pdf', metavar='DIR', help='also copy the PDF into DIR, named by its snapshot')
     a = ap.parse_args()
+    tag = '' if a.source == 'qps_daily' else '_internet-archive'
+
+    def keep(pdf, name):
+        if a.save_pdf:
+            os.makedirs(a.save_pdf, exist_ok=True)
+            shutil.copyfile(pdf, os.path.join(a.save_pdf, name))
+
     with tempfile.TemporaryDirectory() as tmp:
         pdf = a.pdf or os.path.join(tmp, 'watchhouse.pdf')
         if not a.pdf:
             fetch(pdf)
-        text = subprocess.run(['pdftotext', '-layout', pdf, '-'], check=True, capture_output=True, text=True).stdout
-    day, hhmm, rows = parse(text)
+        try:
+            text = subprocess.run(['pdftotext', '-layout', pdf, '-'], check=True, capture_output=True, text=True).stdout
+            day, hhmm, rows = parse(text)
+        except Exception:
+            with open(pdf, 'rb') as f:
+                keep(pdf, f'unparsed_{hashlib.sha256(f.read()).hexdigest()[:12]}.pdf')
+            raise
+        keep(pdf, f'{day.isoformat()}_{hhmm.replace(":", "")}{tag}.pdf')
     check(rows)
     old = []
     if os.path.exists(a.csv):
@@ -103,7 +120,6 @@ def main():
         w.writerows(allrows)
     folder = os.path.join(a.archive, str(day.year))
     os.makedirs(folder, exist_ok=True)
-    tag = '' if a.source == 'qps_daily' else '_internet-archive'
     with open(os.path.join(folder, f'{day.isoformat()}_{hhmm.replace(":", "")}{tag}.txt'), 'w') as f:
         f.write(text)
     total = sum(r[2] for r in rows if r[0] == STATE)
