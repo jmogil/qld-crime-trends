@@ -99,10 +99,13 @@ tables with `pdftotext -layout` (poppler-utils), checks that the watch-house row
 for custody, sex and First Nations status, and appends the snapshot to `data/watchhouse.csv`. The PDF's
 extracted text is kept in `archive/watchhouse/YEAR/` (not published to the site) so a snapshot can be
 re-checked. With `--save-pdf DIR` (as the workflow runs it) the PDF itself is copied into `DIR`, named by its
-snapshot (`2026-12-07_0600.pdf`; an unreadable PDF becomes `unparsed_<sha256 prefix>.pdf`), and the workflow
-uploads it to the GitHub release `watch-house-pdfs-<year>` unless that file is already there. Release files
-sit outside the git history, so the repository stays small (GitHub allows up to 1,000 files per release; two
-snapshots a day is about 730 a year). A snapshot already in the CSV is skipped (exit code 3); a download, parsing or checking failure
+snapshot (`2026-12-07_0600.pdf`; an unreadable PDF becomes `unparsed_<sha256 prefix>.pdf`). The PDFs are kept
+privately, not in this public repository: the workflow uploads each one to the release `watch-house-pdfs-<year>`
+in the private repository named by `PDF_REPO` in the workflow (`jmogil/qld-watchhouse-pdfs`), unless that file
+is already there. It authenticates with the Actions secret `WH_PDF_TOKEN`, a fine-grained personal access
+token with Contents read and write on the private repository only. Without the secret the step skips with a
+warning and the PDF is not kept; if the token expires, the step fails and the run is flagged. GitHub allows up
+to 1,000 files per release; two snapshots a day is about 730 a year. A snapshot already in the CSV is skipped (exit code 3); a download, parsing or checking failure
 exits with code 1 and fails the workflow run (shown in red in the Actions tab; your GitHub notification
 settings decide whether failed runs are emailed).
 
