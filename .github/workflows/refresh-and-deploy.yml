@@ -123,13 +123,15 @@ jobs:
           [ "${{ steps.pdf.outcome }}" = "failure" ] && echo "::error::The watch-house PDF could not be stored in its release. See the 'Keep the watch-house PDF' step."
           exit 1
 
-  deploy:
+  # The site is uploaded in one job and deployed from another. deploy-pages looks the upload up through
+  # an artifact listing that can lag a fraction of a second behind a finished upload, and it does not
+  # retry: in a single job the lookup sometimes found nothing ("Found 0 artifact(s)"). A separate job
+  # starts well after the upload, and "Re-run failed jobs" then re-deploys the same upload instead of
+  # adding a second one (which deploy-pages also rejects).
+  build-site:
     needs: update
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.update.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check out the latest main
         uses: actions/checkout@v4
@@ -149,6 +151,24 @@ jobs:
         with:
           path: _site
 
+  deploy:
+    needs: build-site
+    if: ${{ !cancelled() && needs.build-site.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retrying
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+
+      - name: Deploy to GitHub Pages (retry)
+        id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
