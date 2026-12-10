@@ -269,6 +269,7 @@ footer{color:var(--muted);font-size:12px;padding:0 0 30px}
     </div>
     <nav class="tabs" aria-label="Views">
       <a href="#trends" data-view="trends">Trends</a>
+      <a href="#forecast" data-view="forecast">Forecasts</a>
       <a href="#changes" data-view="changes">Biggest changes</a>
       <a href="#map" data-view="map">Map</a>
       <a href="#funnel" data-view="funnel">Funnel plot</a>
@@ -356,6 +357,37 @@ footer{color:var(--muted);font-size:12px;padding:0 0 30px}
       <div class="legend" id="t-leg3"></div>
       <div class="chart" id="t-chart3"></div>
       <details class="tbl" id="t-tbl3"><summary>Show as table</summary><div class="tblbody"></div></details>
+    </div>
+  </section>
+
+  <!-- ===================== FORECASTS ===================== -->
+  <section id="v-forecast" class="view" hidden>
+    <div class="filters">
+      <div class="field f-off"><label for="fc-off">Crime type</label><select id="fc-off"></select></div>
+      <div class="field"><span class="lab">Time step</span>
+        <div class="seg" role="radiogroup" aria-label="Time step">
+          <input type="radio" name="fc-mode" id="fc-mode-roll" value="roll" checked><label for="fc-mode-roll">Rolling 12 months</label>
+          <input type="radio" name="fc-mode" id="fc-mode-month" value="month"><label for="fc-mode-month">Monthly</label>
+        </div></div>
+      <div class="field"><span class="lab">History shown</span>
+        <div class="seg" role="radiogroup" aria-label="History shown">
+          <input type="radio" name="fc-hist" id="fc-h-10" value="10" checked><label for="fc-h-10">10 years</label>
+          <input type="radio" name="fc-hist" id="fc-h-5" value="5"><label for="fc-h-5">5 years</label>
+          <input type="radio" name="fc-hist" id="fc-h-all" value="0"><label for="fc-h-all">Since 2001</label>
+        </div></div>
+    </div>
+    <p class="caution-line"><b>A forecast shows where the rate is heading if past patterns continue.</b> It cannot anticipate changes in law, policing, reporting or recording, and its range widens the further ahead it looks. Queensland as a whole only.</p>
+    <div class="tiles" id="fc-tiles"></div>
+    <div class="card" id="fc-card">
+      <div class="card-head"><div><h2 id="fc-h">Offence rate and forecast</h2><p class="sub" id="fc-s"></p></div></div>
+      <div class="legend" id="fc-leg"></div>
+      <div class="chart" id="fc-chart"></div>
+      <p class="sub" id="fc-note"></p>
+      <details class="tbl" id="fc-tbl"><summary>Show as table</summary><div class="tblbody"></div></details>
+    </div>
+    <div class="card" id="fc-method">
+      <h2>How the forecasts are made</h2>
+      <div id="fc-mtext"></div>
     </div>
   </section>
 
@@ -995,6 +1027,144 @@ function dataTable(details, cfg) {
   };
   details.ontoggle = () => { if (details.open) build(); };
   if (details.open) build();
+}
+
+/* ---------- FORECASTS ---------- */
+let fcData = null, fcSeq = 0;
+const getForecast = () => fcData || (fcData = getJSON('forecast.json'));
+function fcChart(host, cfg) {
+  host.textContent = '';
+  const W = Math.max(300, host.clientWidth || 800), H = W < 520 ? 260 : 320, m = {l: 52, r: W < 520 ? 12 : 92, t: 26, b: 28};
+  const pw = W - m.l - m.r, ph = H - m.t - m.b, {t0, t1, tf} = cfg;
+  const at = t => t < tf ? cfg.hist[t] : cfg.med[t - tf];
+  let ymax = 0;
+  for (let t = t0; t <= t1; t++) for (const v of [t <= cfg.tl ? cfg.hist[t] : null, t >= tf ? cfg.hi[t - tf] : null]) if (v != null && v > ymax) ymax = v;
+  const step = niceStep(ymax * 1.04, 4.5), ytop = Math.ceil(ymax * 1.04 / step) * step;
+  const x = t => m.l + (t - t0) / (t1 - t0) * pw, y = v => m.t + ph - v / ytop * ph;
+  const svg = sv('svg', {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', tabindex: 0, 'aria-label': cfg.aria});
+  svg.append(sv('rect', {x: x(tf - 0.5), y: m.t, width: Math.max(0, x(t1) - x(tf - 0.5)), height: ph, fill: 'var(--wash)'}));
+  const dec = [0, 1, 2, 3].find(d => Math.abs(step * 10 ** d - Math.round(step * 10 ** d)) < 1e-6) ?? 2;
+  for (let v = 0; v <= ytop + 1e-9; v += step) {
+    svg.append(sv('line', {x1: m.l, x2: m.l + pw, y1: y(v), y2: y(v), stroke: v === 0 ? 'var(--base)' : 'var(--hair)', 'stroke-width': 1}));
+    svg.append(sv('text', {x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end', text: v.toLocaleString('en-AU', {minimumFractionDigits: dec, maximumFractionDigits: dec})}));
+  }
+  const years = (t1 - t0) / 12, ystep = [1, 2, 5, 10].find(s => years / s <= Math.max(2, Math.floor(pw / 58))) || 10;
+  for (let t = t0; t <= t1; t++) if (t % 12 === 0) { const yr = META.start_year + t / 12; if (yr % ystep === 0) { svg.append(sv('line', {x1: x(t), x2: x(t), y1: m.t + ph, y2: m.t + ph + 4, stroke: 'var(--base)'})); svg.append(sv('text', {x: x(t), y: H - 8, 'text-anchor': 'middle', text: yr})); } }
+  const mk = sv('g', {class: 'mark'});
+  mk.append(sv('line', {x1: x(tf - 0.5), x2: x(tf - 0.5), y1: m.t - 4, y2: m.t + ph, stroke: 'var(--base)'}), sv('text', {x: x(tf - 0.5) + 5, y: m.t - 12, text: 'Forecast from ' + monthLabel(tf)}));
+  svg.append(mk);
+  let band = '';
+  for (let t = tf; t <= t1; t++) band += (t === tf ? 'M' : 'L') + x(t).toFixed(1) + ' ' + y(cfg.hi[t - tf]).toFixed(1);
+  for (let t = t1; t >= tf; t--) band += 'L' + x(t).toFixed(1) + ' ' + y(cfg.lo[t - tf]).toFixed(1);
+  svg.append(sv('path', {d: band + 'Z', fill: 'var(--accent)', opacity: 0.18}));
+  let dh = '', pen = false;
+  for (let t = t0; t < tf; t++) { const v = cfg.hist[t]; if (v == null) { pen = false; continue; } dh += (pen ? 'L' : 'M') + x(t).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; }
+  svg.append(sv('path', {d: dh, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round'}));
+  let dp = cfg.hist[tf - 1] != null ? 'M' + x(tf - 1).toFixed(1) + ' ' + y(cfg.hist[tf - 1]).toFixed(1) : '';
+  for (let t = tf; t <= cfg.tl; t++) if (cfg.hist[t] != null) dp += (dp ? 'L' : 'M') + x(t).toFixed(1) + ' ' + y(cfg.hist[t]).toFixed(1);
+  svg.append(sv('path', {d: dp, fill: 'none', stroke: 'var(--ink-2)', 'stroke-width': 1.5, 'stroke-dasharray': '1 3', 'stroke-linecap': 'round'}));
+  for (let t = tf; t <= cfg.tl; t++) if (cfg.hist[t] != null) svg.append(sv('circle', {cx: x(t), cy: y(cfg.hist[t]), r: 3.5, fill: 'var(--surface)', stroke: 'var(--ink-2)', 'stroke-width': 1.5}));
+  let df = cfg.hist[tf - 1] != null ? 'M' + x(tf - 1).toFixed(1) + ' ' + y(cfg.hist[tf - 1]).toFixed(1) : '';
+  for (let t = tf; t <= t1; t++) df += (df ? 'L' : 'M') + x(t).toFixed(1) + ' ' + y(cfg.med[t - tf]).toFixed(1);
+  svg.append(sv('path', {d: df, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-dasharray': '6 4'}));
+  svg.append(sv('circle', {cx: x(t1), cy: y(cfg.med[t1 - tf]), r: 4, fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 2}));
+  if (W >= 520) {
+    svg.append(sv('text', {class: 'endlab', x: x(t1) + 9, y: y(cfg.med[t1 - tf]) + 4, text: cfg.fmt(cfg.med[t1 - tf])}));
+    svg.append(sv('text', {x: x(t1) + 9, y: y(cfg.hi[t1 - tf]) + 4, text: cfg.fmt(cfg.hi[t1 - tf])}), sv('text', {x: x(t1) + 9, y: y(cfg.lo[t1 - tf]) + 4, text: cfg.fmt(cfg.lo[t1 - tf])}));
+  }
+  const cross = sv('line', {y1: m.t, y2: m.t + ph, stroke: 'var(--muted)', 'stroke-width': 1, visibility: 'hidden'});
+  const dot = sv('circle', {r: 4, fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 2, visibility: 'hidden'});
+  svg.append(cross, dot);
+  const tip = el('div', {class: 'tip', hidden: ''});
+  let cur = t1;
+  function show(t) {
+    cur = Math.max(t0, Math.min(t1, t)); const v = at(cur);
+    cross.setAttribute('x1', x(cur)); cross.setAttribute('x2', x(cur)); cross.setAttribute('visibility', 'visible');
+    tip.textContent = ''; tip.append(el('div', {class: 'h', text: (cfg.mode === 'roll' ? '12 months to ' : '') + monthLabel(cur)}));
+    if (v == null) { dot.setAttribute('visibility', 'hidden'); }
+    else { dot.setAttribute('cx', x(cur)); dot.setAttribute('cy', y(v)); dot.setAttribute('visibility', 'visible'); }
+    if (cur < tf) tip.append(el('div', {class: 'r'}, el('b', {text: v == null ? 'n/a' : cfg.fmt(v)}), el('span', {text: 'recorded'})));
+    else { if (cur <= cfg.tl && cfg.hist[cur] != null) tip.append(el('div', {class: 'r'}, el('b', {text: cfg.fmt(cfg.hist[cur])}), el('span', {text: 'recorded, provisional'})));
+      tip.append(el('div', {class: 'r'}, el('b', {text: cfg.fmt(v)}), el('span', {text: 'forecast'})), el('div', {class: 'r'}, el('span', {text: '95% interval ' + cfg.fmt(cfg.lo[cur - tf]) + ' to ' + cfg.fmt(cfg.hi[cur - tf])}))); }
+    tip.hidden = false;
+    const px = x(cur) / W * host.clientWidth, tw = tip.offsetWidth;
+    tip.style.left = (px + 14 + tw > host.clientWidth ? Math.max(0, px - tw - 14) : px + 14) + 'px'; tip.style.top = (m.t + 6) + 'px';
+  }
+  function hide() { cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; }
+  svg.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(); show(Math.round(t0 + ((e.clientX - r.left) / r.width * W - m.l) / pw * (t1 - t0))); });
+  svg.addEventListener('pointerleave', hide);
+  svg.addEventListener('focus', () => show(cur)); svg.addEventListener('blur', hide);
+  svg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1); } });
+  host.append(svg, tip);
+}
+async function renderForecast() {
+  const seq = ++fcSeq;
+  let F, f;
+  try { F = await getForecast(); } catch (e) { $('#fc-s').textContent = 'The forecasts could not be loaded.'; return; }
+  const sel = $('#fc-off');
+  if (!sel.options.length) {
+    META.offences.forEach(o => { if (F.series[o.id]) sel.append(el('option', {value: o.id, text: '   '.repeat(o.lvl) + o.name})); });
+    sel.addEventListener('change', () => { setOff(+sel.value); renderForecast(); });
+  }
+  const id = F.series[state.off] ? state.off : 0, S = F.series[id], o = META.offences[id];
+  sel.value = id;
+  try { f = await getOff(id); } catch (e) { return fatal(e); }
+  if (seq !== fcSeq) return;
+  const mode = radio('fc-mode'), yrs = +radio('fc-hist'), tl = F.t_last, tfit = F.t_fit, tf = tfit + 1, Hn = S.H, t1 = tfit + Hn;
+  const Q = {k: 'q', i: 0}, hist = rateSeries(counts(f, id, 'c', Q), pop('c', Q), mode);
+  const tMin = mode === 'roll' ? 11 : 0, t0 = yrs ? Math.max(tMin, tl - yrs * 12) : tMin;
+  const med = mode === 'roll' ? S.rmed : S.med, lo = mode === 'roll' ? S.rlo : S.lo, hi = mode === 'roll' ? S.rhi : S.hi;
+  const yTxt = n => n === 12 ? '1 year' : (n / 12) + ' years';
+  $('#fc-h').textContent = o.name + ': offence rate and forecast';
+  $('#fc-s').textContent = 'Queensland, offences per 100,000 population ' + (mode === 'roll' ? 'per year, rolling 12-month total' : 'per month') + '. Recorded to ' + monthLabel(tl) + ' (the last ' + (tl - tfit) + ' months provisional); forecast ' + yTxt(Hn) + ' on from ' + monthLabel(tfit) + ', to ' + monthLabel(t1) + ', with its 95% prediction interval.';
+  const leg = $('#fc-leg'); leg.textContent = '';
+  const k1 = el('i'); k1.style.color = 'var(--accent)'; const k2 = el('i'); k2.style.color = 'var(--accent)'; k2.style.borderTopStyle = 'dashed';
+  const k3 = el('i', {class: 'sw'}); k3.style.background = 'var(--accent)'; k3.style.opacity = '.25';
+  const k4 = el('i'); k4.style.color = 'var(--ink-2)'; k4.style.borderTopStyle = 'dotted';
+  leg.append(el('span', null, k1, document.createTextNode('Recorded')), el('span', null, k4, document.createTextNode('Recorded, provisional (not used by the model)')), el('span', null, k2, document.createTextNode('Forecast')), el('span', null, k3, document.createTextNode('95% prediction interval')));
+  fcChart($('#fc-chart'), {t0, t1, tf, tl, hist, med, lo, hi, mode, fmt: fRate, aria: `${o.name}: Queensland offence rate to ${monthLabel(tl)} and forecast to ${monthLabel(t1)}`});
+  const st = S.stop, next = st ? (st[0] === 60 ? '5 years' : (st[0] / 12) + ' years') : null;
+  $('#fc-note').textContent = !st ? 'Shown five years ahead, the longest this page goes: at every horizon the model beat the benchmark in back-tests and the 95% interval stayed within a factor of two.'
+    : `Shown ${yTxt(Hn)} ahead. At ${next}, ` + (st[1] === 'skill' ? 'back-test forecasts for this crime type were no closer to what happened than simply repeating the last 12 months.' : 'the 95% interval would be too wide to be useful: its upper end more than twice its lower end.');
+  /* tiles: the 12-month rate at each whole year ahead, against the last settled 12 months */
+  const r12 = rateSeries(counts(f, id, 'c', Q), pop('c', Q), 'roll'), base = r12[tfit], tiles = $('#fc-tiles'); tiles.textContent = '';
+  const pc = v => base > 0 ? (v / base - 1) * 100 : null;
+  tiles.append(tile('Last settled: ' + lowerFirst(winLabel(tfit)), fRate(base), 'per 100,000', null, 'recorded; ' + lowerFirst(winLabel(tl)) + ': ' + fRate(r12[tl]) + ' (provisional)'));
+  [12, 24, 36, 60].filter(h => h <= Hn).forEach(h => {
+    const tt = tile('Forecast: ' + lowerFirst(winLabel(tfit + h)), fRate(S.rmed[h - 1]), 'per 100,000', null, '95% interval ' + fRate(S.rlo[h - 1]) + ' to ' + fRate(S.rhi[h - 1]));
+    tt.append(el('div', {class: 'n', text: fPct(pc(S.rmed[h - 1])) + ' on ' + lowerFirst(winLabel(tfit)) + ' (' + fPct(pc(S.rlo[h - 1])) + ' to ' + fPct(pc(S.rhi[h - 1])) + ')'}));
+    tiles.append(tt);
+  });
+  /* table */
+  dataTable($('#fc-tbl'), {t0: tf, t1, mode, series: [{name: 'Forecast', vals: Object.assign(new Array(t1 + 1).fill(null), ...med.map((v, i) => ({[tf + i]: v})))}, {name: 'Lower 95%', vals: Object.assign(new Array(t1 + 1).fill(null), ...lo.map((v, i) => ({[tf + i]: v})))}, {name: 'Upper 95%', vals: Object.assign(new Array(t1 + 1).fill(null), ...hi.map((v, i) => ({[tf + i]: v})))}]});
+  fcMethod(F, id);
+}
+function fcMethod(F, id) {
+  const box = $('#fc-mtext'); box.textContent = '';
+  const P = (...k) => { const e = el('p'); e.append(...k); return e; }, B = t => el('b', {text: t}), li = (...k) => { const e = el('li'); e.append(...k); return e; };
+  const link = (t, u) => el('a', {href: u, target: '_blank', rel: 'noopener', text: t});
+  const M = F.stats, S = F.series[id], ex = F.excluded, nm = i => META.offences[i].name;
+  const prov = Object.entries(M.prov_below).sort(), ym = k => (+k.slice(0, 4) - META.start_year) * 12 + +k.slice(5) - 1;
+  const hz = M.horizons, hzTxt = Object.keys(hz).map(Number).sort((a, b) => a - b).map(h => `${hz[h]} for ${h === 12 ? 'one year' : h === 24 ? 'two years' : h === 36 ? 'three years' : 'five years'}`).join(', ');
+  box.append(
+    P(B('Data. '), `The QPS count of reported offences for Queensland in each month from January ${META.start_year} to ${monthLabel(F.t_last)}, divided by the ABS estimated resident population, gives a monthly rate per 100,000. The rolling 12-month forecast adds up 12 monthly rates.`),
+    P(B('Model. '), 'Every crime type uses the same model: exponential smoothing with a damped trend and a seasonal pattern, written as a state space model, ETS(A,Ad,A) (', link('Hyndman, Koehler, Snyder and Grose, 2002', 'https://doi.org/10.1016/S0169-2070(01)00110-8'), '). It is fitted by maximum likelihood to the logarithm of the monthly rate, so the trend and the seasonal pattern act in proportion to the rate, and forecasts cannot fall below zero. The damped trend lets a recent rise or fall flatten out over the forecast rather than run on indefinitely (', link('Gardner and McKenzie, 1985', 'https://doi.org/10.1287/mnsc.31.10.1237'), '). The forecast line is the model\u2019s central forecast of each month, taken back from the log scale, so it is a median rather than an average; the rolling 12-month forecast adds up 12 of these.'),
+    P(B('The latest months. '), `QPS figures for the most recent months are usually revised upward as late reports are recorded. In this release, across the crime types modelled, ${prov.map(([k, v]) => monthLabel(ym(k)) + ' sat a median ' + v + '%').join(' and ')} below the year-on-year change of the months before them. The model is therefore fitted to data up to ${monthLabel(F.t_fit)}, and the provisional months are shown dotted, for comparison.`),
+    P(B('Back-testing. '), `To see how far ahead the forecasts hold up, the model was refitted ${M.n_origins} times, using only the data available at the end of each June and December from ${monthLabel(ym(M.origin_first))} to ${monthLabel(ym(M.origin_last))}, and each forecast was compared with what QPS later recorded (rolling-origin evaluation, as in `, link('Hyndman and Athanasopoulos, 2021', 'https://otexts.com/fpp3/'), `). The benchmark is the simplest forecast there is: that the next 12 months repeat the last 12. Across all crime types, the model's forecasts of the 12-month rate were off by ${M.skill_pooled[12][0]}% on average one year ahead, against ${M.skill_pooled[12][1]}% for the benchmark; three years ahead the two were level (${M.skill_pooled[36][0]}% and ${M.skill_pooled[36][1]}%).`),
+    P(B('How far ahead. '), `Each crime type is forecast as far as the longest of one, two, three or five years at which its back-test forecasts of the 12-month rate were on average closer to what happened than the benchmark, and its 95% interval for the 12-month rate is still narrow enough to be useful (upper end no more than ${M.width_max} times the lower end). Both tests must also pass at every shorter horizon. Of the ${M.n_fitted} crime types modelled, ${M.n_shown} pass at one year: ${hzTxt}.`),
+    P(B('95% prediction intervals. '), `The shaded band is a 95% prediction interval: the range the rate is expected to fall in 19 times out of 20 if past patterns continue. It is wider than a confidence interval for an average, because it covers the ups and downs of the rate itself. The model's own intervals proved too narrow in back-testing: they caught the recorded 12-month rate ${M.model_cover[12]}% of the time one year ahead and ${M.model_cover[60]}% five years ahead, because crime series shift in ways their past does not foreshadow. So each interval here is built from how far off that crime type's own back-test forecasts were at the same distance ahead: the forecast multiplied and divided by e to the power of 1.96 times the root mean square of the log errors. Checked on back-tests left out of that calculation, ${M.cover_loo}% of recorded values fell inside.`),
+    P(B('Not forecast. '), `${ex.few.length} crime types average fewer than ${M.min_month} offences a month over the last three years or had a month with none in the last ${M.clean_years} years; ${ex.gaps.length} (${ex.gaps.map(nm).join(', ')}) have empty months earlier in their history, which the model cannot take; and ${ex.noskill.length} failed the tests above even at one year: `, ex.noskill.map(([i, w]) => nm(i) + (w === 'width' ? ' (interval too wide)' : ' (no better than the benchmark)')).join('; '), '.'));
+  const acc = S.acc, rows = Object.keys(acc).map(Number).sort((a, b) => a - b), horizonTxt = h => h === 12 ? '1 year ahead' : (h / 12) + ' years ahead';
+  const tb = el('tbody');
+  rows.forEach(h => { const a = acc[h]; tb.append(el('tr', null, el('td', {text: horizonTxt(h)}), el('td', {class: 'num', text: a[3] + ''}), el('td', {class: 'num', text: nf1.format(a[0]) + '%'}), el('td', {class: 'num', text: nf1.format(a[1]) + '%'}), el('td', {class: 'num', text: a[2] == null ? 'n/a' : nf0.format(a[2]) + '%'}), el('td', {text: h <= S.H ? 'Shown' : 'Not shown'}))); });
+  box.append(el('h3', {text: 'Back-test results for ' + META.offences[id].name, style: 'margin:18px 0 6px;font-size:15px'}),
+    el('div', {class: 'tblwrap', style: 'max-height:none'}, el('table', null, el('thead', null, el('tr', null, el('th', {text: 'Forecast of the 12-month rate'}), el('th', {class: 'num', text: 'Back-tests'}), el('th', {class: 'num', text: 'Average error, model'}), el('th', {class: 'num', text: 'Average error, last 12 months repeated'}), el('th', {class: 'num', text: 'Inside the 95% interval'}), el('th', {text: 'On this page'}))), tb)),
+    P(el('small', {text: 'Average error is the mean absolute percentage difference between the forecast and the recorded 12-month rate, across back-tests.'})));
+  box.append(el('h3', {text: 'Sources', style: 'margin:18px 0 6px;font-size:15px'}), el('ul', {style: 'font-size:13px;padding-left:18px'},
+    li('Gardner, E. S., Jr., & McKenzie, E. (1985). Forecasting trends in time series. ', el('i', {text: 'Management Science, 31'}), '(10), 1237–1246. ', link('doi:10.1287/mnsc.31.10.1237', 'https://doi.org/10.1287/mnsc.31.10.1237')),
+    li('Hyndman, R. J., & Athanasopoulos, G. (2021). ', el('i', {text: 'Forecasting: principles and practice'}), ' (3rd ed.). OTexts. ', link('otexts.com/fpp3', 'https://otexts.com/fpp3/')),
+    li('Hyndman, R. J., Koehler, A. B., Snyder, R. D., & Grose, S. (2002). A state space framework for automatic forecasting using exponential smoothing methods. ', el('i', {text: 'International Journal of Forecasting, 18'}), '(3), 439–454. ', link('doi:10.1016/S0169-2070(01)00110-8', 'https://doi.org/10.1016/S0169-2070(01)00110-8')),
+    li('Seabold, S., & Perktold, J. (2010). statsmodels: Econometric and statistical modeling with Python. ', el('i', {text: 'Proceedings of the 9th Python in Science Conference'}), ', 92–96. ', link('doi:10.25080/Majora-92bf1922-011', 'https://doi.org/10.25080/Majora-92bf1922-011'), ' (models fitted with statsmodels ' + M.statsmodels + ').')));
 }
 
 /* ---------- TRENDS ---------- */
@@ -2322,6 +2492,7 @@ async function renderWatch() {
 
 /* ---------- tab introductions ---------- */
 const INTRO = {
+  forecast: 'Projections of the Queensland offence rate for each crime type that is common enough to forecast, from a model fitted to the monthly series since 2001. Each crime type is projected as far ahead as back-testing supports, from one year up to five, with a 95% prediction interval: the range the rate is expected to fall in 19 times out of 20 if past patterns continue.',
   trends: 'How often crime is reported in Queensland and how that has changed since 2001. Choose a place and a type of crime to see three measures over time: offences reported to police, offenders (adults and young people), and victims. All three are shown per 100,000 people by default so places of different sizes can be compared; switch to numbers to see the counts themselves. Police count an offender each time they take action over an offence, so one person can be counted more than once.',
   changes: 'Which places and types of crime have risen or fallen the most. The latest 12 months are compared with an earlier 12-month period that you choose. Changes are shown as rates per 100,000 people, so population growth is taken into account. Very small numbers are left out because they can swing a lot by chance.',
   map: 'Crime rates across Queensland, by local government area or police division, for the latest 12 months or as a change over time. Use the switch to show area disadvantage (from the 2021 Census) on the map instead. Rates in small, remote communities can look very high because a few offences make a big difference.',
@@ -2352,7 +2523,7 @@ function buildIntros() {
 }
 
 /* ---------- routing & wiring ---------- */
-const VIEWS = ['trends', 'changes', 'map', 'funnel', 'mix', 'seifa', 'victims', 'custody', 'watchhouse', 'about'];
+const VIEWS = ['trends', 'forecast', 'changes', 'map', 'funnel', 'mix', 'seifa', 'victims', 'custody', 'watchhouse', 'about'];
 let locCombo;
 function fatal(e) { const f = $('#fatal'); f.hidden = false; f.textContent = (e && e.message ? e.message : String(e)) + '. If you opened this page straight from a folder, serve it through a web server instead (for example: python3 -m http.server).'; }
 function route() {
@@ -2363,7 +2534,7 @@ function route() {
   $$('nav.tabs a').forEach(a => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   render();
 }
-function render() { if (!META) return; if (state.view === 'trends') renderTrends(); else if (state.view === 'changes') renderChanges(); else if (state.view === 'map') renderMap(); else if (state.view === 'funnel') renderFunnel(); else if (state.view === 'mix') { mixCombo.set(locName(state.loc)); renderMix(); } else if (state.view === 'victims') renderVictims(); else if (state.view === 'seifa') renderSeifa(); else if (state.view === 'custody') renderCustody(); else if (state.view === 'watchhouse') renderWatch(); else renderAbout(); }
+function render() { if (!META) return; if (state.view === 'trends') renderTrends(); else if (state.view === 'forecast') renderForecast(); else if (state.view === 'changes') renderChanges(); else if (state.view === 'map') renderMap(); else if (state.view === 'funnel') renderFunnel(); else if (state.view === 'mix') { mixCombo.set(locName(state.loc)); renderMix(); } else if (state.view === 'victims') renderVictims(); else if (state.view === 'seifa') renderSeifa(); else if (state.view === 'custody') renderCustody(); else if (state.view === 'watchhouse') renderWatch(); else renderAbout(); }
 async function init() {
   buildIntros();
   try { [META, POP] = await Promise.all([getJSON('meta.json'), getJSON('pop.json')]); } catch (e) { return fatal(e); }
@@ -2386,11 +2557,12 @@ async function init() {
   locCombo = combo($('#t-loc'), {initial: 'Queensland', placeholder: 'Search LGAs and police divisions', groups: () => placeGroups(true), onPick: it => { state.loc = it.loc; renderTrends(); }});
   combo($('#m-find'), {placeholder: 'Search LGAs and police divisions', keep: false, groups: () => placeGroups(false), onPick: it => selectArea(it.loc.k, it.loc.i, true)});
   $$('#v-trends input[type=radio], #v-trends input[type=checkbox]').forEach(i => i.addEventListener('change', renderTrends));
+  $$('#v-forecast input[type=radio]').forEach(i => i.addEventListener('change', renderForecast));
   $$('#v-changes select, #v-changes input').forEach(i => i.addEventListener('change', renderChanges));
   $$('#m-meas, #m-win, #m-show, #m-sidx, input[name="m-geo"], input[name="m-mode"]').forEach(i => i.addEventListener('change', renderMap));
   $('#home').addEventListener('click', () => { if (state.view === 'trends') window.scrollTo(0, 0); });
   window.addEventListener('hashchange', route);
-  let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (state.view === 'trends') renderTrends(); else if (state.view === 'map') { if (M.map) { M.map.invalidateSize({pan: false}); if (M.auto) autoFit(); } drawMap(); } else if (state.view === 'funnel') renderFunnel(); else if (state.view === 'mix') renderMix(); else if (state.view === 'victims') renderVictims(); else if (state.view === 'seifa') renderSeifa(); else if (state.view === 'custody') renderCustody(); else if (state.view === 'watchhouse') renderWatch(); }, 120); }).observe($('main'));
+  let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (state.view === 'trends') renderTrends(); else if (state.view === 'forecast') renderForecast(); else if (state.view === 'map') { if (M.map) { M.map.invalidateSize({pan: false}); if (M.auto) autoFit(); } drawMap(); } else if (state.view === 'funnel') renderFunnel(); else if (state.view === 'mix') renderMix(); else if (state.view === 'victims') renderVictims(); else if (state.view === 'seifa') renderSeifa(); else if (state.view === 'custody') renderCustody(); else if (state.view === 'watchhouse') renderWatch(); }, 120); }).observe($('main'));
   const retheme = () => { if (state.view === 'map' && M.ready) renderMap(); };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
   new MutationObserver(retheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
