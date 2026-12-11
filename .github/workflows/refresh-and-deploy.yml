@@ -23,9 +23,9 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: "all = monthly QPS refresh and watch-house snapshot; watchhouse = snapshot only"
+        description: "all = monthly QPS refresh, forecasts and watch-house snapshot; watchhouse = snapshot only; forecast = forecasts only"
         type: choice
-        options: [all, watchhouse]
+        options: [all, watchhouse, forecast]
         default: all
 
 permissions:
@@ -60,8 +60,19 @@ jobs:
           cp source-files/* raw/
           python build_data.py --raw raw --out data --download-qps --report refresh_report.md
 
+      # Forecasts tab: about 3 to 6 minutes of back-testing. If it fails, the refreshed data are still
+      # committed and published, the previous forecast.json is kept, and the run is flagged at the end.
+      - name: Rebuild the forecasts
+        id: fc
+        if: github.event.schedule == '17 1 20 * *' || (github.event_name == 'workflow_dispatch' && (inputs.task == 'all' || inputs.task == 'forecast'))
+        continue-on-error: true
+        run: |
+          pip install pandas numpy "statsmodels==0.15.0"
+          python build_forecast.py --data data
+
       - name: Record the watch-house snapshot
         id: wh
+        if: inputs.task != 'forecast'
         continue-on-error: true
         run: |
           command -v pdftotext > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils > /dev/null; }
@@ -73,7 +84,7 @@ jobs:
 
       - name: Keep the watch-house PDF (release watch-house-pdfs-<year>)
         id: pdf
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.task != 'forecast' }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -107,6 +118,8 @@ jobs:
           else
             if [ "${{ github.event.schedule }}" = "17 1 20 * *" ] || [ "${{ inputs.task }}" = "all" ]; then
               msg="Refresh data ($(date -u +%Y-%m-%d))"
+            elif [ "${{ inputs.task }}" = "forecast" ]; then
+              msg="Forecasts ($(TZ=Australia/Brisbane date +%Y-%m-%d))"
             else
               msg="Watch-house snapshot ($(TZ=Australia/Brisbane date +%Y-%m-%d))"
             fi
@@ -116,9 +129,10 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Flag a failed watch-house update
-        if: steps.wh.outcome == 'failure' || steps.pdf.outcome == 'failure'
+      - name: Flag a failed step
+        if: steps.wh.outcome == 'failure' || steps.pdf.outcome == 'failure' || steps.fc.outcome == 'failure'
         run: |
+          [ "${{ steps.fc.outcome }}" = "failure" ] && echo "::error::The forecasts could not be rebuilt; the previous forecast.json was kept. See the 'Rebuild the forecasts' step."
           [ "${{ steps.wh.outcome }}" = "failure" ] && echo "::error::The watch-house PDF could not be downloaded, read or checked. See the 'Record the watch-house snapshot' step."
           [ "${{ steps.pdf.outcome }}" = "failure" ] && echo "::error::The watch-house PDF could not be stored in its release. See the 'Keep the watch-house PDF' step."
           exit 1

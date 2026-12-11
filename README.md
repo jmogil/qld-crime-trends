@@ -4,7 +4,8 @@ An interactive dashboard of reported offences, offenders and victims in Queensla
 population, by crime type and location, with area disadvantage (ABS SEIFA) and people in custody alongside. Built from publicly available
 Queensland Police Service (QPS), Australian Bureau of Statistics (ABS) and Australian Institute of Health and Welfare (AIHW) data sets.
 
-Views: Trends (offence rate; adult and juvenile offender and victim rates, by sex), Biggest changes, Map
+Views: Trends (offence rate; adult and juvenile offender and victim rates, by sex), Biggest changes, Forecasts
+(offence rates one to five years ahead, with 95% prediction intervals), Map
 (rates or SEIFA disadvantage), Funnel plot (areas against the Queensland rate), Offence mix, Disadvantage
 (rates against SEIFA), Victims (QPS monthly by place; ABS annual detail), Custody (adults in prison and young people in detention,
 by sex and Indigenous status), Watch-house data (QPS watch-house custody snapshots at 6 am and 6 pm,
@@ -15,7 +16,7 @@ collected automatically), and About the data (sources and method).
 - `index.html` and `data/` are the whole site. There is no server-side code.
 - `.github/workflows/refresh-and-deploy.yml` publishes the site to GitHub Pages on every push to `main`.
   On the 20th of each month it also downloads the latest QPS files (eight offence and offender CSVs and two
-  victim workbooks), rebuilds `data/`, commits the result
+  victim workbooks), rebuilds `data/`, rebuilds the forecasts (`build_forecast.py`), commits the result
   and publishes. It can be run by hand from the Actions tab (Run workflow).
 - `build_data.py` turns the source files into `data/`. `source-files/` holds the inputs that change rarely:
   two ABS population workbooks and the two boundary files.
@@ -134,6 +135,34 @@ more, and the watch-house rows must still add up to the Queensland rows.
 GitHub disables scheduled workflows in a public repository after 60 days with no repository activity. The
 snapshot commits count as activity, but if the PDF stops changing the schedule could lapse; re-enable it
 from the Actions tab.
+
+## The Forecasts tab (monthly, automatic)
+
+`build_forecast.py` writes `data/forecast.json` after each monthly refresh (the workflow step *Rebuild the
+forecasts*, about 3 to 6 minutes; it can also be run alone: Run workflow, task `forecast`). It needs numpy,
+pandas and statsmodels (pinned to 0.15.0 in the workflow). If it fails, the refreshed data are still
+published, the previous `forecast.json` is kept, and the run is flagged.
+
+- **Series.** The Queensland monthly offence rate per 100,000 for each QPS category. The two newest months
+  are left out, because QPS revises recent months upward as late reports are recorded (in the November 2026
+  release, September and October 2026 sat a median 5.3% and 12.1% below the year-on-year change of the
+  months before them, across the categories modelled).
+- **Which categories.** At least 50 offences a month on average over the last three years, no month with
+  none in the last ten years, and none at all in the fitted history (the model works on the log scale).
+- **Model.** ETS(A,Ad,A): additive errors, damped additive trend, 12-month additive seasonality, fitted by
+  maximum likelihood to the log of the monthly rate (statsmodels `ETSModel`).
+- **Back-tests.** Refitted at every June and December from December 2009, forecasting up to 60 months
+  ahead, against a benchmark that repeats the last 12 months.
+- **Intervals.** 95% prediction intervals from each category's own back-test errors at each horizon:
+  forecast × exp(±1.96 × root mean square log error), smoothed over horizons. The script prints and stores
+  their leave-one-origin-out coverage (94.2% in the first run). The model's own intervals were too narrow.
+- **Horizon.** The longest of 1, 2, 3 or 5 years at which, there and at every shorter horizon, the back-test
+  forecasts of the 12-month rate beat the benchmark on mean absolute percentage error and the 95% interval's
+  upper end is no more than twice its lower end. Categories that fail at one year are listed on the tab as
+  not forecast.
+
+The constants at the top of `build_forecast.py` (`MIN_MONTH`, `CLEAN_YEARS`, `PROVISIONAL`, `WIDTH_MAX`) hold
+these rules.
 
 ## Running it yourself
 
