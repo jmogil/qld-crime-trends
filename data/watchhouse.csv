@@ -1151,3 +1151,58 @@ snapshot_date,snapshot_time,watch_house,age_group,in_custody,male,female,sex_oth
 2026-12-12,18:00,Townsville Watch-house,Child,4,4,0,0,4,0,0,0,2,2,11,qps_daily
 2026-12-12,18:00,Warwick Watch-house,Adult,11,6,5,0,1,10,0,3,1,7,15,qps_daily
 2026-12-12,18:00,Whitsunday Watch-house,Adult,6,6,0,0,0,6,0,5,1,0,3,qps_daily
+2026-12-13,06:00,Queensland (all watch-houses),Adult,643,483,160,0,220,423,0,274,213,156,16,qps_daily
+2026-12-13,06:00,Queensland (all watch-houses),Child,58,54,4,0,36,22,0,11,13,34,17,qps_daily
+2026-12-13,06:00,Aurukun Station,Adult,1,0,1,0,1,0,0,1,0,0,0,qps_daily
+2026-12-13,06:00,Beenleigh Watch-house,Adult,17,14,3,0,2,15,0,11,5,1,8,qps_daily
+2026-12-13,06:00,Beenleigh Watch-house,Child,3,2,1,0,1,2,0,1,2,0,7,qps_daily
+2026-12-13,06:00,Brisbane Watch-house,Adult,99,76,23,0,26,73,0,36,39,24,16,qps_daily
+2026-12-13,06:00,Brisbane Watch-house,Child,11,11,0,0,4,7,0,1,3,7,11,qps_daily
+2026-12-13,06:00,Bundaberg Watch-house,Adult,15,12,3,0,3,12,0,9,5,1,8,qps_daily
+2026-12-13,06:00,Bundaberg Watch-house,Child,1,0,1,0,0,1,0,1,0,0,2,qps_daily
+2026-12-13,06:00,Caboolture Watch-house,Adult,31,24,7,0,4,27,0,13,10,8,13,qps_daily
+2026-12-13,06:00,Caboolture Watch-house,Child,3,3,0,0,1,2,0,0,1,2,12,qps_daily
+2026-12-13,06:00,Cairns Watch-house,Adult,49,33,16,0,36,13,0,16,15,18,14,qps_daily
+2026-12-13,06:00,Cairns Watch-house,Child,7,7,0,0,7,0,0,2,1,4,17,qps_daily
+2026-12-13,06:00,Caloundra Watch-house,Adult,23,17,6,0,3,20,0,9,10,4,16,qps_daily
+2026-12-13,06:00,Caloundra Watch-house,Child,5,5,0,0,3,2,0,0,2,3,10,qps_daily
+2026-12-13,06:00,Cleveland Watch-house,Adult,7,4,3,0,0,7,0,4,1,2,15,qps_daily
+2026-12-13,06:00,Coolangatta Watch-house,Adult,7,7,0,0,1,6,0,0,3,4,9,qps_daily
+2026-12-13,06:00,Dalby Watch-house,Adult,4,4,0,0,2,2,0,0,4,0,7,qps_daily
+2026-12-13,06:00,Emerald Watch-house,Adult,1,1,0,0,1,0,0,1,0,0,1,qps_daily
+2026-12-13,06:00,Gladstone Watch-house,Adult,9,4,5,0,3,6,0,2,4,3,15,qps_daily
+2026-12-13,06:00,Gladstone Watch-house,Child,3,3,0,0,2,1,0,0,1,2,13,qps_daily
+2026-12-13,06:00,Gympie Watch-house,Adult,6,5,1,0,1,5,0,6,0,0,2,qps_daily
+2026-12-13,06:00,Gympie Watch-house,Child,1,1,0,0,1,0,0,0,1,0,3,qps_daily
+2026-12-13,06:00,Hervey Bay Watch-house,Adult,6,2,4,0,2,4,0,4,1,1,8,qps_daily
+2026-12-13,06:00,Innisfail Watch-house,Adult,10,10,0,0,7,3,0,3,6,1,11,qps_daily
+2026-12-13,06:00,Ipswich District Watch-house,Adult,34,27,7,0,9,25,0,22,10,2,9,qps_daily
+2026-12-13,06:00,Ipswich District Watch-house,Child,3,2,1,0,1,2,0,2,1,0,3,qps_daily
+2026-12-13,06:00,Mackay Watch-house,Adult,23,20,3,0,4,19,0,9,10,4,14,qps_daily
+2026-12-13,06:00,Mackay Watch-house,Child,1,1,0,0,0,1,0,1,0,0,0,qps_daily
+2026-12-13,06:00,Mareeba Watch-house,Adult,12,10,2,0,8,4,0,3,6,3,11,qps_daily
+2026-12-13,06:00,Maroochydore Watch-house,Adult,23,17,6,0,2,21,0,13,8,2,9,qps_daily
+2026-12-13,06:00,Maroochydore Watch-house,Child,3,3,0,0,2,1,0,0,1,2,12,qps_daily
+2026-12-13,06:00,Maryborough Watch-house,Adult,5,4,1,0,2,3,0,4,1,0,5,qps_daily
+2026-12-13,06:00,Maryborough Watch-house,Child,1,1,0,0,1,0,0,1,0,0,1,qps_daily
+2026-12-13,06:00,Mornington Island Watch-house,Adult,1,1,0,0,1,0,0,1,0,0,0,qps_daily
+2026-12-13,06:00,Mossman Station,Adult,10,9,1,0,8,2,0,1,6,3,9,qps_daily
+2026-12-13,06:00,Mount Isa Watch-house,Adult,27,23,4,0,25,2,0,10,17,0,6,qps_daily
+2026-12-13,06:00,Mount Isa Watch-house,Child,3,3,0,0,3,0,0,0,0,3,12,qps_daily
+2026-12-13,06:00,Murgon Watch-house,Adult,4,3,1,0,3,1,0,2,2,0,4,qps_daily
+2026-12-13,06:00,Murgon Watch-house,Child,2,2,0,0,2,0,0,0,0,2,12,qps_daily
+2026-12-13,06:00,Pine Rivers Watch-house,Adult,18,11,7,0,2,16,0,8,5,5,16,qps_daily
+2026-12-13,06:00,Pine Rivers Watch-house,Child,1,1,0,0,1,0,0,0,0,1,12,qps_daily
+2026-12-13,06:00,Pormpuraaw Station,Adult,1,1,0,0,1,0,0,1,0,0,1,qps_daily
+2026-12-13,06:00,Richlands Watch-house,Adult,18,11,7,0,4,14,0,7,6,5,15,qps_daily
+2026-12-13,06:00,Rockhampton Watch-house,Adult,22,16,6,0,11,11,0,12,4,6,10,qps_daily
+2026-12-13,06:00,Rockhampton Watch-house,Child,2,2,0,0,2,0,0,0,0,2,9,qps_daily
+2026-12-13,06:00,Sandgate Watch-house,Adult,10,0,10,0,4,6,0,1,4,5,14,qps_daily
+2026-12-13,06:00,Southport Watch-house,Adult,64,47,17,0,8,56,0,26,26,12,16,qps_daily
+2026-12-13,06:00,Southport Watch-house,Child,2,1,1,0,0,2,0,2,0,0,1,qps_daily
+2026-12-13,06:00,Toowoomba Watch-house,Adult,19,14,5,0,6,13,0,7,5,7,10,qps_daily
+2026-12-13,06:00,Toowoomba Watch-house,Child,2,2,0,0,1,1,0,0,1,1,10,qps_daily
+2026-12-13,06:00,Townsville Watch-house,Adult,51,45,6,0,29,22,0,25,17,9,12,qps_daily
+2026-12-13,06:00,Townsville Watch-house,Child,4,4,0,0,4,0,0,0,2,2,11,qps_daily
+2026-12-13,06:00,Warwick Watch-house,Adult,11,6,5,0,1,10,0,3,1,7,15,qps_daily
+2026-12-13,06:00,Whitsunday Watch-house,Adult,5,5,0,0,0,5,0,4,1,0,3,qps_daily
