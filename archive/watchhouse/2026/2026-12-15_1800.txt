@@ -1,0 +1,87 @@
+                  Persons in Queensland Police Watch-house Custody
+                            Tuesday 15 December 2026 18:00
+                               Age      Total in              Gender                      First Nations Status                In Custody (Days) Longest Days
+All Watch-houses              Group Custody        Male       Female   Other        First              Non            Other 0 - 2 3 - 7 Over     in Custody
+                                                                                   Nations          Indigenous                           7
+Queensland                     Adult         636     464         172          0            227               405          4    258   234   144            18
+                                Child         66      56          10          0                36                30       0     28    10    28            20
+
+                               Age      Total in              Gender                      First Nations Status                In Custody (Days) Longest Days
+Watch-house                   Group Custody        Male       Female   Other        First              Non            Other 0 - 2 3 - 7 Over     in Custody
+                                                                                   Nations          Indigenous                           7
+Aurukun Station                Adult           1          1        0          0                 1                 0       0      1     0     0                1
+Ayr Station                    Adult           5          5        0          0                 2                 3       0      0     5     0                7
+Beenleigh Watch-house          Adult          29      25           4          0                 4                25       0     19    10     0                6
+                                Child          1          0        1          0                 1                 0       0      1     0     0                1
+Brisbane Watch-house           Adult          98      63          35          0                31                67       0     35    45    18            17
+                                Child         15      13           2          0                 3                12       0      5     0    10            12
+Bundaberg Watch-house          Adult          11          7        4          0                 4                 7       0      2     8     1            10
+                                Child          1          0        1          0                 0                 1       0      0     1     0                4
+Caboolture Watch-house         Adult          23      19           4          0                 3                20       0      8    12     3            16
+Cairns Watch-house             Adult          53      37          16          0                36                17       0     24    21     8            17
+                                Child         12      12           0          0                12                 0       0      5     3     4            20
+Caloundra Watch-house          Adult          20      12           8          0                 3                17       0      5    11     4            14
+                                Child          5          5        0          0                 3                 2       0      0     1     4            12
+Cleveland Watch-house          Adult           6          4        2          0                 0                 6       0      2     3     1            12
+Coolangatta Watch-house        Adult           7          7        0          0                 0                 7       0      1     4     2            11
+Cunnamulla Watch-house         Adult           1          1        0          0                 1                 0       0      1     0     0                0
+Dalby Watch-house              Adult           2          2        0          0                 1                 1       0      1     1     0                6
+
+
+
+                                                                 Generated: 15/12/2026 18:00
+                               Age      Total in              Gender                      First Nations Status                In Custody (Days) Longest Days
+Watch-house                    Group Custody       Male       Female   Other        First              Non            Other 0 - 2 3 - 7 Over     in Custody
+                                                                                   Nations          Indigenous                           7
+Gladstone Watch-house           Adult         14          6        8          0                 3                11       0      7    3      4            18
+Gympie Watch-house              Adult          2          1        1          0                 1                 1       0      0    2      0                4
+                                Child          1          1        0          0                 1                 0       0      0    1      0                6
+Hervey Bay Watch-house          Adult          5          2        3          0                 2                 3       0      1    2      2            11
+Innisfail Watch-house           Adult          6          6        0          0                 4                 2       0      2    4      0                6
+Ipswich District Watch-house    Adult         38      30           8          0                 8                30       0     17   18      3            12
+                                Child          2          2        0          0                 1                 1       0      1    1      0                3
+Kingaroy Watch-house            Adult          6          0        6          0                 2                 4       0      0    3      3            12
+Kowanyama Station               Adult          1          1        0          0                 1                 0       0      1    0      0                0
+Lockhart River Station          Adult          1          1        0          0                 1                 0       0      1    0      0                2
+Mackay Watch-house              Adult         19      18           1          0                 3                16       0      6   10      3            12
+                                Child          1          1        0          0                 0                 1       0      1    0      0                2
+Mareeba Watch-house             Adult          9          7        2          0                 5                 4       0      2    6      1            10
+Maroochydore Watch-house        Adult         21      18           3          0                 2                19       0      9   11      1            12
+                                Child          4          3        1          0                 1                 3       0      2    1      1            13
+Maryborough Watch-house         Adult         10          7        3          0                 2                 4       4      7    2      1                8
+                                Child          1          1        0          0                 1                 0       0      0    1      0                4
+Mossman Station                 Adult          7          7        0          0                 6                 1       0      4    3      0                6
+Mount Isa Watch-house           Adult         27      24           3          0                25                 2       0      7   18      2                9
+                                Child          2          2        0          0                 2                 0       0      2    0      0                2
+Murgon Watch-house              Adult          3          2        1          0                 3                 0       0      1    2      0                7
+                                Child          1          1        0          0                 1                 0       0      0    0      1            13
+Palm Island Station             Adult          1          1        0          0                 1                 0       0      1    0      0                0
+Pine Rivers Watch-house         Adult         18      12           6          0                 4                14       0      6    9      3            16
+Pormpuraaw Station              Adult          1          1        0          0                 1                 0       0      0    1      0                3
+Redcliffe Watch-house           Adult          8          3        5          0                 4                 4       0      4    1      3            12
+
+
+
+                                                                 Generated: 15/12/2026 18:00
+                          Age      Total in              Gender                      First Nations Status                In Custody (Days) Longest Days
+Watch-house               Group Custody       Male       Female   Other        First              Non            Other 0 - 2 3 - 7 Over     in Custody
+                                                                              Nations          Indigenous                           7
+Richlands Watch-house      Adult         19      14           5          0                 5                14       0      8    8      3            14
+Rockhampton Watch-house    Adult         22      12          10          0                14                 8       0     12    5      5            13
+                           Child          2          2        0          0                 2                 0       0      0    0      2            12
+Southport Watch-house      Adult         55      41          14          0                 5                50       0     26   17     12            15
+                           Child         11          6        5          0                 2                 9       0     10    1      0                3
+Thursday Island Station    Adult          3          3        0          0                 2                 1       0      3    0      0                1
+Toowoomba Watch-house      Adult         19      14           5          0                 6                13       0     10    5      4            13
+                           Child          2          2        0          0                 1                 1       0      0    1      1            13
+Townsville Watch-house     Adult         52      43           9          0                30                22       0     22   20     10            15
+                           Child          4          4        0          0                 4                 0       0      0    0      4            14
+Warwick Watch-house        Adult          9          5        4          0                 1                 8       0      2    3      4            13
+Whitsunday Watch-house     Adult          4          2        2          0                 0                 4       0      0    2      2                8
+Woorabinda Watch-house     Child          1          1        0          0                 1                 0       0      1    0      0                0
+
+
+
+
+                                                            Generated: 15/12/2026 18:00
+
